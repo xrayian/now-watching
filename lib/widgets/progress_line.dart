@@ -35,7 +35,7 @@ class ProgressLine extends StatelessWidget {
               builder: (_, v, _) => FractionallySizedBox(
                 alignment: Alignment.centerLeft,
                 widthFactor: v,
-                child: const ColoredBox(color: Palette.accent),
+                child: ColoredBox(color: Palette.accent),
               ),
             ),
           ],

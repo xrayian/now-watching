@@ -204,15 +204,4 @@ class LibraryNotifier extends Notifier<LibraryState> {
   void setRating(String id, int rating) {
     _apply([_of(id).copyWith(rating: rating)], undoable: false);
   }
-
-  int cycleRating(String id) {
-    final p = _of(id);
-    final next = switch (p.rating) {
-      0 => 1,
-      1 => -1,
-      _ => 0,
-    };
-    _apply([p.copyWith(rating: next)], undoable: false);
-    return next;
-  }
 }

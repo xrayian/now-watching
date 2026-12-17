@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 
 import '../../domain/franchise.dart';
 import '../../domain/media_title.dart';
+import '../../domain/shelf.dart';
 import 'catalog_source.dart';
 
 class AssetCatalog {
@@ -55,6 +56,10 @@ class AssetCatalogSource implements CatalogSource {
     ];
     return [for (final id in ids) ?titles[id]];
   }
+
+  @override
+  Future<List<MediaTitle>> shelf(Shelf shelf) async =>
+      (await load()).titles.values.where(shelf.scope.matches).toList();
 
   @override
   Future<List<MediaTitle>> search(String query) async {

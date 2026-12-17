@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../state/catalog_providers.dart';
 import '../state/library_notifier.dart';
+import '../state/settings_notifier.dart';
+import 'palette.dart';
 import 'router.dart';
 import 'theme.dart';
 
@@ -18,7 +20,8 @@ class App extends ConsumerStatefulWidget {
 
 class _AppState extends ConsumerState<App> {
   late final AppLifecycleListener _lifecycle;
-  final _theme = AppTheme.build();
+  late ThemeData _theme = AppTheme.build();
+  String _accent = Palette.scheme.id;
 
   @override
   void initState() {
@@ -43,8 +46,25 @@ class _AppState extends ConsumerState<App> {
     super.dispose();
   }
 
+  void _applyAccent(String id) {
+    final scheme = AccentScheme.byId(id);
+    if (scheme.id == _accent) return;
+    _accent = scheme.id;
+    Palette.use(scheme);
+    _theme = AppTheme.build();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      void mark(Element e) {
+        e.markNeedsBuild();
+        e.visitChildren(mark);
+      }
+
+      WidgetsBinding.instance.rootElement?.visitChildren(mark);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    _applyAccent(ref.watch(settingsProvider.select((s) => s.accent)));
     return MaterialApp.router(
       title: 'My Watch History',
       debugShowCheckedModeBanner: false,

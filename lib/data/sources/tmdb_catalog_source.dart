@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../../domain/media_title.dart';
+import '../../domain/shelf.dart';
 import '../cache/disk_cache.dart';
 import 'catalog_source.dart';
 
@@ -33,10 +34,30 @@ class TmdbCatalogSource implements CatalogSource {
   final DiskCache _cache;
   final _summaries = <String, MediaTitle>{};
   final _details = <String, MediaTitle>{};
+  DateTime? _listsRefreshedAt;
+
+  void refreshLists() => _listsRefreshedAt = DateTime.now();
+
+  static bool _isList(String path) =>
+      path.startsWith('/trending') ||
+      path.startsWith('/discover') ||
+      path.startsWith('/movie/now_playing') ||
+      path.startsWith('/movie/top_rated');
+
+  bool _fresh(String path, Duration age) {
+    if (age >= _freshFor(path)) return false;
+    final refreshed = _listsRefreshedAt;
+    if (refreshed == null || !_isList(path)) return true;
+    return DateTime.now().subtract(age).isAfter(refreshed);
+  }
 
   static Duration _freshFor(String path) {
     if (path.startsWith('/trending')) return const Duration(hours: 6);
-    if (path.startsWith('/search')) return const Duration(hours: 12);
+    if (path.startsWith('/search') ||
+        path.startsWith('/discover') ||
+        path.startsWith('/movie/now_playing')) {
+      return const Duration(hours: 12);
+    }
     return const Duration(days: 3);
   }
 
@@ -47,7 +68,7 @@ class TmdbCatalogSource implements CatalogSource {
     final uri = Uri.https(_host, '/3$path', {'language': 'en-US', ...query});
     final key = DiskCache.keyFor(uri.toString());
     final cached = await _cache.read(key);
-    if (cached != null && cached.age < _freshFor(path)) {
+    if (cached != null && _fresh(path, cached.age)) {
       final hit = _decode(cached.bytes);
       if (hit != null) return hit;
     }
@@ -168,6 +189,69 @@ class TmdbCatalogSource implements CatalogSource {
     return _list(json);
   }
 
+  static const _noFiller = '10763,10764,10766,10767';
+
+  static String _day(int offset) =>
+      DateTime.now().add(Duration(days: offset)).toIso8601String().substring(0, 10);
+
+  @override
+  Future<List<MediaTitle>> shelf(Shelf shelf) async {
+    final (path, type, query) = switch (shelf) {
+      Shelf.trendingSeries => ('/trending/tv/week', 'tv', <String, String>{}),
+      Shelf.airingSeries => ('/discover/tv', 'tv', {
+        'sort_by': 'popularity.desc',
+        'air_date.gte': _day(-7),
+        'air_date.lte': _day(0),
+        'vote_count.gte': '50',
+        'without_genres': _noFiller,
+      }),
+      Shelf.popularSeries => ('/discover/tv', 'tv', {
+        'sort_by': 'popularity.desc',
+        'vote_count.gte': '300',
+        'without_genres': _noFiller,
+      }),
+      Shelf.topSeries => ('/discover/tv', 'tv', {
+        'sort_by': 'vote_average.desc',
+        'vote_count.gte': '2000',
+        'without_genres': _noFiller,
+      }),
+      Shelf.trendingMovies => ('/trending/movie/week', 'movie', <String, String>{}),
+      Shelf.nowPlaying => ('/movie/now_playing', 'movie', <String, String>{}),
+      Shelf.popularMovies => ('/discover/movie', 'movie', {
+        'sort_by': 'popularity.desc',
+        'vote_count.gte': '300',
+      }),
+      Shelf.topMovies => ('/movie/top_rated', 'movie', <String, String>{}),
+      Shelf.popularAnime => ('/discover/tv', 'tv', {
+        'sort_by': 'popularity.desc',
+        'with_genres': '16',
+        'with_original_language': 'ja',
+        'vote_count.gte': '50',
+      }),
+      Shelf.airingAnime => ('/discover/tv', 'tv', {
+        'sort_by': 'popularity.desc',
+        'with_genres': '16',
+        'with_original_language': 'ja',
+        'air_date.gte': _day(-14),
+        'air_date.lte': _day(0),
+      }),
+      Shelf.topAnime => ('/discover/tv', 'tv', {
+        'sort_by': 'vote_average.desc',
+        'with_genres': '16',
+        'with_original_language': 'ja',
+        'vote_count.gte': '500',
+      }),
+      Shelf.animeMovies => ('/discover/movie', 'movie', {
+        'sort_by': 'popularity.desc',
+        'with_genres': '16',
+        'with_original_language': 'ja',
+        'vote_count.gte': '200',
+      }),
+    };
+    final json = await _get(path, {'include_adult': 'false', ...query});
+    return _list(json, kind: type).where(shelf.scope.matches).toList();
+  }
+
   @override
   Future<List<MediaTitle>> search(String query) async {
     if (query.trim().isEmpty) return const [];
@@ -178,11 +262,11 @@ class TmdbCatalogSource implements CatalogSource {
     return _list(json);
   }
 
-  List<MediaTitle> _list(Map<String, dynamic> json) {
+  List<MediaTitle> _list(Map<String, dynamic> json, {String? kind}) {
     final out = <MediaTitle>[];
     for (final r in (json['results'] as List<dynamic>?) ?? []) {
       final m = r as Map<String, dynamic>;
-      final type = m['media_type'] as String?;
+      final type = (m['media_type'] as String?) ?? kind;
       if (type != 'tv' && type != 'movie') continue;
       if (m['poster_path'] == null && m['backdrop_path'] == null) continue;
       final id = '$type:${m['id']}';

@@ -29,6 +29,7 @@ class FirebaseAuthRepository implements AuthRepository {
             uid: user.uid,
             name: user.displayName ?? '',
             email: user.email,
+            photoUrl: _photo(user.photoURL),
           ),
   );
 
@@ -119,4 +120,11 @@ class FirebaseAuthRepository implements AuthRepository {
     'operation-not-allowed' => 'This way of signing in isn’t turned on yet.',
     _ => 'Something went wrong signing in. Try again.',
   };
+
+  static String? _photo(String? url) {
+    if (url == null || url.isEmpty) return null;
+    return url.contains('googleusercontent.com')
+        ? url.replaceFirst(RegExp(r'=s\d+(-c)?$'), '=s256-c')
+        : url;
+  }
 }

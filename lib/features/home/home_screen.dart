@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -9,6 +12,7 @@ import '../../domain/franchise.dart';
 import '../../domain/media_title.dart';
 import '../../domain/progress.dart';
 import '../../domain/recommender.dart';
+import '../../domain/shelf.dart';
 import '../../state/catalog_providers.dart';
 import '../../state/core_providers.dart';
 import '../../state/library_notifier.dart';
@@ -20,6 +24,7 @@ import '../../widgets/poster_art.dart';
 import '../../widgets/poster_card.dart';
 import '../../widgets/progress_line.dart';
 import '../../widgets/states.dart';
+import '../../widgets/user_avatar.dart';
 import '../shell/tab_reselect.dart';
 import 'home_providers.dart';
 
@@ -37,11 +42,23 @@ class HomeScreen extends ConsumerWidget {
       color: Palette.accent,
       edgeOffset: top,
       onRefresh: () async {
-        ref.invalidate(trendingProvider);
-        ref.invalidate(homeFeedProvider);
-        await ref.read(homeFeedProvider.future);
+        unawaited(HapticFeedback.lightImpact());
+        ref.read(catalogRepositoryProvider).refreshLists();
+        ref
+          ..invalidate(trendingProvider)
+          ..invalidate(shelfProvider)
+          ..invalidate(homeFeedProvider);
+        try {
+          await Future.wait<Object?>([
+            ref.read(homeFeedProvider.future),
+            for (final s in filter.shelves) ref.read(shelfProvider(s).future),
+          ]);
+        } on Exception {
+          return;
+        }
       },
       child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
           SliverToBoxAdapter(
             child: Padding(
@@ -50,15 +67,13 @@ class HomeScreen extends ConsumerWidget {
                 height: 48,
                 child: Row(
                   children: [
-                    Container(
-                      width: 30,
-                      height: 30,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: Palette.accent,
-                        borderRadius: BorderRadius.circular(6),
+                    Semantics(
+                      button: true,
+                      label: 'Your library',
+                      child: Pressable(
+                        onTap: () => context.go('/library'),
+                        child: const UserAvatar(size: 36),
                       ),
-                      child: const Icon(LucideIcons.clapperboard, size: 18, color: Palette.accentInk),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -177,14 +192,10 @@ class _Content extends StatelessWidget {
     for (final Pick p in feed.picks) {
       groups.putIfAbsent(p.reason, () => []).add(p.title);
     }
-    final hero = feed.hero;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (hero != null)
-          FadeSlideIn(
-            child: _Hero(title: hero, reason: feed.heroReason, inProgress: feed.heroInProgress),
-          ),
+        if (feed.slides.isNotEmpty) FadeSlideIn(child: _HeroCarousel(slides: feed.slides)),
         if (feed.continueWatching.isNotEmpty)
           FadeSlideIn(
             delay: const Duration(milliseconds: 60),
@@ -197,7 +208,152 @@ class _Content extends StatelessWidget {
           ),
         if (filter == HomeFilter.all && feed.franchises.isNotEmpty)
           _FranchiseRow(franchises: feed.franchises),
-        PosterRow(heading: 'Popular right now', titles: feed.trending),
+        if (filter == HomeFilter.all)
+          PosterRow(heading: 'Popular right now', titles: feed.trending),
+        for (final shelf in filter.shelves) _ShelfRow(shelf: shelf),
+      ],
+    );
+  }
+}
+
+class _ShelfRow extends ConsumerWidget {
+  const _ShelfRow({required this.shelf});
+
+  final Shelf shelf;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final titles = ref.watch(shelfProvider(shelf));
+    if (titles.value case final list?) {
+      return FadeSlideIn(child: PosterRow(heading: shelf.label, titles: list));
+    }
+    if (titles.hasError) return const SizedBox.shrink();
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(16, 26, 16, 10),
+          child: LoadingBox(height: 18, width: 160, radius: 4),
+        ),
+        _LoadingRow(),
+      ],
+    );
+  }
+}
+
+class _HeroCarousel extends StatefulWidget {
+  const _HeroCarousel({required this.slides});
+
+  final List<HeroSlide> slides;
+
+  @override
+  State<_HeroCarousel> createState() => _HeroCarouselState();
+}
+
+class _HeroCarouselState extends State<_HeroCarousel> {
+  final _controller = PageController(viewportFraction: 0.9);
+  Timer? _timer;
+  int _page = 0;
+  bool _touched = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _schedule();
+  }
+
+  @override
+  void didUpdateWidget(_HeroCarousel old) {
+    super.didUpdateWidget(old);
+    if (_page >= widget.slides.length) _page = 0;
+    _schedule();
+  }
+
+  void _schedule() {
+    _timer?.cancel();
+    if (_touched || widget.slides.length < 2) return;
+    _timer = Timer(const Duration(seconds: 7), () {
+      if (!mounted || !_controller.hasClients) return;
+      if (MediaQuery.disableAnimationsOf(context)) return;
+      final next = (_page + 1) % widget.slides.length;
+      _controller.animateToPage(
+        next,
+        duration: const Duration(milliseconds: 650),
+        curve: Motion.standard,
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final slides = widget.slides;
+    return Column(
+      children: [
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 470,
+          child: NotificationListener<ScrollStartNotification>(
+            onNotification: (n) {
+              if (n.dragDetails != null) {
+                _touched = true;
+                _timer?.cancel();
+              }
+              return false;
+            },
+            child: PageView.builder(
+              controller: _controller,
+              clipBehavior: Clip.none,
+              itemCount: slides.length,
+              onPageChanged: (i) {
+                setState(() => _page = i);
+                _schedule();
+              },
+              itemBuilder: (_, i) => AnimatedBuilder(
+                animation: _controller,
+                builder: (context, child) {
+                  final page = _controller.hasClients && _controller.position.haveDimensions
+                      ? _controller.page ?? _page.toDouble()
+                      : _page.toDouble();
+                  final distance = (page - i).abs().clamp(0.0, 1.0);
+                  return Transform.scale(scale: 1 - distance * 0.06, child: child);
+                },
+                child: _Hero(
+                  title: slides[i].title,
+                  reason: slides[i].reason,
+                  inProgress: slides[i].inProgress,
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (slides.length > 1)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (var i = 0; i < slides.length; i++)
+                  AnimatedContainer(
+                    duration: Motion.of(context, Motion.medium),
+                    curve: Motion.standard,
+                    margin: const EdgeInsets.symmetric(horizontal: 3),
+                    width: i == _page ? 20 : 6,
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: i == _page ? Palette.accent : Palette.track,
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+              ],
+            ),
+          ),
       ],
     );
   }
@@ -264,7 +420,7 @@ class _Hero extends ConsumerWidget {
           );
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      padding: const EdgeInsets.symmetric(horizontal: 5),
       child: Semantics(
         container: true,
         label: title.label,
@@ -309,7 +465,7 @@ class _Hero extends ConsumerWidget {
                           textAlign: TextAlign.center,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: Palette.accentSoft,
                             fontSize: 12,
                             fontWeight: FontWeight.w700,

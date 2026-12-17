@@ -106,7 +106,7 @@ class _GlassNav extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: Palette.accentGlow,
                             borderRadius: BorderRadius.circular(18),
-                            border: Border.all(color: const Color(0x336BCB55)),
+                            border: Border.all(color: Palette.accent.withAlpha(0x33)),
                           ),
                         ),
                       ),

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -15,6 +16,7 @@ import '../../widgets/nav_space.dart';
 import '../../widgets/poster_art.dart';
 import '../../widgets/states.dart';
 import '../../widgets/title_row.dart';
+import '../../widgets/user_avatar.dart';
 import '../shell/tab_reselect.dart';
 import 'library_providers.dart';
 
@@ -91,7 +93,6 @@ class _ProfileHeader extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authStateProvider).value;
     final name = user?.name.trim() ?? '';
-    final initial = name.isEmpty ? '?' : name.characters.first.toUpperCase();
     final sub = user == null
         ? ''
         : user.isGuest
@@ -101,19 +102,32 @@ class _ProfileHeader extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(16, 12, 4, 0),
       child: Row(
         children: [
-          Container(
-            width: 56,
-            height: 56,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Palette.accent, Palette.accentDeep],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+          Semantics(
+            button: true,
+            label: 'Change profile picture',
+            child: Pressable(
+              onTap: () => showAvatarPicker(context, ref),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  const UserAvatar(size: 64),
+                  Positioned(
+                    right: -2,
+                    bottom: -2,
+                    child: Container(
+                      width: 24,
+                      height: 24,
+                      decoration: BoxDecoration(
+                        color: Palette.surfaceRaised,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Palette.background, width: 2),
+                      ),
+                      child: const Icon(LucideIcons.pencil, size: 12, color: Palette.text),
+                    ),
+                  ),
+                ],
               ),
-              borderRadius: BorderRadius.circular(8),
             ),
-            child: Text(initial, style: AppTheme.display(24).copyWith(color: Palette.accentInk)),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -513,6 +527,16 @@ class _SettingsSheet extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: Text('Settings', style: AppTheme.display(24)),
             ),
+            ListTile(
+              leading: const UserAvatar(size: 28, ring: false),
+              title: const Text('Profile picture'),
+              subtitle: const Text('Your Google photo or a 3D emoji'),
+              onTap: () {
+                final nav = Navigator.of(context)..pop();
+                showAvatarPicker(nav.context, ref);
+              },
+            ),
+            const _AccentPicker(),
             SwitchListTile(
               secondary: const Icon(LucideIcons.eyeOff, size: 22),
               title: const Text('Hide spoilers'),
@@ -553,6 +577,86 @@ class _SettingsSheet extends ConsumerWidget {
             const SizedBox(height: 8),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _AccentPicker extends ConsumerWidget {
+  const _AccentPicker();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final current = ref.watch(settingsProvider.select((s) => s.accent));
+    final active = AccentScheme.byId(current).id;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(LucideIcons.palette, size: 22),
+              const SizedBox(width: 16),
+              Text('Accent colour', style: Theme.of(context).textTheme.titleSmall),
+              const Spacer(),
+              Text(
+                AccentScheme.byId(current).name,
+                style: const TextStyle(fontSize: 13, color: Palette.textSecondary),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final scheme in AccentScheme.all)
+                  Semantics(
+                    button: true,
+                    selected: scheme.id == active,
+                    label: scheme.name,
+                    excludeSemantics: true,
+                    child: Pressable(
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        ref.read(settingsProvider.notifier).setAccent(scheme.id);
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 10),
+                        child: AnimatedContainer(
+                          duration: Motion.of(context, Motion.short),
+                          width: 44,
+                          height: 44,
+                          padding: const EdgeInsets.all(3),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: scheme.id == active ? Palette.text : Colors.transparent,
+                              width: 2,
+                            ),
+                          ),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: LinearGradient(
+                                colors: [scheme.soft, scheme.accent, scheme.deep],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
+                            ),
+                            child: scheme.id == active
+                                ? Icon(LucideIcons.check, size: 18, color: scheme.ink)
+                                : null,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

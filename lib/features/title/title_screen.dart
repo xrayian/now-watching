@@ -154,7 +154,7 @@ class _TitleBody extends ConsumerWidget {
               const SizedBox(height: 8),
               Text(
                 [title.year, ?title.rating, title.kindLabel, title.lengthLabel].join(' · '),
-                style: const TextStyle(fontSize: 13, color: Palette.textSoft),
+                style: const TextStyle(fontSize: 13, color: Palette.textSecondary),
               ),
               const SizedBox(height: 16),
               _PrimaryActions(title: title, progress: p),
@@ -231,7 +231,7 @@ class _TitleBody extends ConsumerWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(LucideIcons.info, size: 18, color: Palette.accentSoft),
+                      Icon(LucideIcons.info, size: 18, color: Palette.accentSoft),
                       const SizedBox(width: 10),
                       Expanded(child: Text(note, style: text.bodySmall)),
                     ],
@@ -242,11 +242,8 @@ class _TitleBody extends ConsumerWidget {
         ),
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: UnderlineTabs<TitleTab>(
-              top: true,
-              thickness: 4,
-              fontSize: 15,
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+            child: SegmentTabs<TitleTab>(
               options: tabs,
               selected: tab,
               onSelected: ref.read(titleViewProvider(title.id).notifier).selectTab,
@@ -293,13 +290,14 @@ class _TitleBody extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
           child: Row(
             children: [
-              OutlinedButton.icon(
-                onPressed: title.seasons.length < 2
-                    ? null
-                    : () => _pickSeason(context, ref, p, season.number),
-                iconAlignment: IconAlignment.end,
-                icon: const Icon(LucideIcons.chevronDown, size: 18),
-                label: Text(season.name),
+              Flexible(
+                child: _SeasonButton(
+                  name: season.name,
+                  count: season.episodes.length,
+                  onTap: title.seasons.length < 2
+                      ? null
+                      : () => _pickSeason(context, ref, p, season.number),
+                ),
               ),
               const Spacer(),
               TextButton(
@@ -342,29 +340,42 @@ class _TitleBody extends ConsumerWidget {
   }
 
   void _pickSeason(BuildContext context, WidgetRef ref, TitleProgress? p, int current) {
+    final view = ref.read(titleViewProvider(title.id).notifier);
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: Palette.surface,
-      builder: (sheet) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          children: [
-            for (final s in title.seasons)
-              ListTile(
-                selected: s.number == current,
-                title: Text(s.name),
-                subtitle: Text(
-                  '${s.episodes.where((e) => p?.hasEpisode(s.number, e.number) ?? false).length} of ${s.episodes.length} watched',
-                ),
-                trailing: s.number == current ? const Icon(LucideIcons.check, size: 20) : null,
-                onTap: () {
-                  ref.read(titleViewProvider(title.id).notifier).selectSeason(s.number);
-                  Navigator.pop(sheet);
-                },
-              ),
-          ],
-        ),
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.7),
+      builder: (sheet) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+            child: Text('Seasons', style: AppTheme.display(22)),
+          ),
+          Flexible(
+            child: ListView(
+              shrinkWrap: true,
+              padding: EdgeInsets.only(bottom: 16 + MediaQuery.paddingOf(sheet).bottom),
+              children: [
+                for (final s in title.seasons)
+                  _SeasonTile(
+                    season: s,
+                    watched: s.episodes.where((e) => p?.hasEpisode(s.number, e.number) ?? false).length,
+                    selected: s.number == current,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      view.selectSeason(s.number);
+                      Navigator.pop(sheet);
+                    },
+                  ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -406,7 +417,7 @@ class _PrimaryActions extends ConsumerWidget {
                         library.setMovieWatched(title, false);
                         showUndoable(context, ref, 'Unmarked ${title.label}');
                       },
-                      icon: const Icon(LucideIcons.circleCheck, color: Palette.accent),
+                      icon: Icon(LucideIcons.circleCheck, color: Palette.accent),
                       label: const Text('Watched'),
                     )
                   : FilledButton.icon(
@@ -474,7 +485,7 @@ class _PrimaryActions extends ConsumerWidget {
                 children: [
                   Text(
                     started ? 'UP NEXT' : 'START WITH',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 1.2,
@@ -548,10 +559,7 @@ class _SecondaryActions extends ConsumerWidget {
             _ => 'Rate',
           },
           active: rating != 0,
-          onTap: () {
-            HapticFeedback.selectionClick();
-            library.cycleRating(title.id);
-          },
+          onTap: () => showRatingSheet(context, ref, title, rating),
         ),
         if (title.isSeries)
           _IconAction(
@@ -720,11 +728,11 @@ class _EpisodeRow extends ConsumerWidget {
                                   key: const ValueKey(true),
                                   width: 32,
                                   height: 32,
-                                  decoration: const BoxDecoration(
+                                  decoration: BoxDecoration(
                                     color: Palette.accent,
                                     shape: BoxShape.circle,
                                   ),
-                                  child: const Icon(LucideIcons.check, size: 18, color: Palette.accentInk),
+                                  child: Icon(LucideIcons.check, size: 18, color: Palette.accentInk),
                                 )
                               : Container(
                                   key: const ValueKey(false),
@@ -922,6 +930,241 @@ class _OverviewState extends State<_Overview> {
           ),
         );
       },
+    );
+  }
+}
+
+class _SeasonButton extends StatelessWidget {
+  const _SeasonButton({required this.name, required this.count, required this.onTap});
+
+  final String name;
+  final int count;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onTap != null;
+    return Pressable(
+      onTap: onTap,
+      child: Container(
+        height: 44,
+        padding: const EdgeInsets.only(left: 14, right: 10),
+        decoration: BoxDecoration(
+          color: Palette.surfaceHigh,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: enabled ? Palette.outlineStrong : Palette.glassBorder),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              '$count ep',
+              style: const TextStyle(fontSize: 13, color: Palette.textSecondary),
+            ),
+            if (enabled) ...[
+              const SizedBox(width: 4),
+              Icon(LucideIcons.chevronDown, size: 18, color: Palette.accent),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SeasonTile extends StatelessWidget {
+  const _SeasonTile({
+    required this.season,
+    required this.watched,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final Season season;
+  final int watched;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final total = season.episodes.length;
+    final done = total > 0 && watched == total;
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 64),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+        color: selected ? Palette.accentGlow : null,
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    season.name,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: selected ? Palette.accentSoft : Palette.text,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      SizedBox(
+                        width: 96,
+                        child: ProgressLine(value: total == 0 ? 0 : watched / total),
+                      ),
+                      const SizedBox(width: 10),
+                      Text(
+                        done ? 'All $total watched' : '$watched of $total watched',
+                        style: const TextStyle(fontSize: 12, color: Palette.textSoft),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            if (selected) Icon(LucideIcons.check, size: 20, color: Palette.accent),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+void showRatingSheet(BuildContext context, WidgetRef ref, MediaTitle title, int current) {
+  final library = ref.read(libraryProvider.notifier);
+  void pick(BuildContext sheet, int value) {
+    HapticFeedback.selectionClick();
+    final next = value == current ? 0 : value;
+    library.setRating(title.id, next);
+    Navigator.pop(sheet);
+    showNote(
+      context,
+      switch (next) {
+        1 => 'You liked ${title.label}',
+        -1 => '${title.label} marked as not for you',
+        _ => 'Rating cleared',
+      },
+    );
+  }
+
+  showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    useSafeArea: true,
+    backgroundColor: Palette.surface,
+    builder: (sheet) => Padding(
+      padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.paddingOf(sheet).bottom),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Did you like it?', style: AppTheme.display(22)),
+          const SizedBox(height: 4),
+          Text(
+            'This shapes what we pick for you next.',
+            style: Theme.of(sheet).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: _RatingChoice(
+                  icon: LucideIcons.thumbsUp,
+                  label: 'I liked it',
+                  selected: current == 1,
+                  onTap: () => pick(sheet, 1),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _RatingChoice(
+                  icon: LucideIcons.thumbsDown,
+                  label: 'Not for me',
+                  selected: current == -1,
+                  onTap: () => pick(sheet, -1),
+                ),
+              ),
+            ],
+          ),
+          if (current != 0) ...[
+            const SizedBox(height: 8),
+            Center(
+              child: TextButton(
+                onPressed: () => pick(sheet, current),
+                child: const Text('Clear rating'),
+              ),
+            ),
+          ],
+        ],
+      ),
+    ),
+  );
+}
+
+class _RatingChoice extends StatelessWidget {
+  const _RatingChoice({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      excludeSemantics: true,
+      child: Pressable(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: Motion.of(context, Motion.short),
+          curve: Motion.standard,
+          height: 112,
+          decoration: BoxDecoration(
+            color: selected ? Palette.accentGlow : Palette.surfaceHigh,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: selected ? Palette.accent : Palette.glassBorder,
+              width: selected ? 2 : 1,
+            ),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 32, color: selected ? Palette.accent : Palette.text),
+              const SizedBox(height: 10),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: selected ? Palette.accentSoft : Palette.text,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

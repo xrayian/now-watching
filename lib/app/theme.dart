@@ -48,7 +48,7 @@ abstract final class AppTheme {
       useMaterial3: true,
       brightness: Brightness.dark,
       scaffoldBackgroundColor: Palette.black,
-      colorScheme: const ColorScheme.dark(
+      colorScheme: ColorScheme.dark(
         primary: Palette.accent,
         onPrimary: Palette.accentInk,
         secondary: Palette.accent,
@@ -167,11 +167,11 @@ abstract final class AppTheme {
           textStyle: ui(14, weight: FontWeight.w600),
         ),
       ),
-      progressIndicatorTheme: const ProgressIndicatorThemeData(
+      progressIndicatorTheme: ProgressIndicatorThemeData(
         color: Palette.accent,
         linearTrackColor: Palette.track,
       ),
-      sliderTheme: const SliderThemeData(
+      sliderTheme: SliderThemeData(
         activeTrackColor: Palette.accent,
         thumbColor: Palette.accent,
         inactiveTrackColor: Palette.outline,

@@ -43,12 +43,14 @@ class ResumeEditor extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(minimumSize: const Size(96, 44)),
               onPressed: () => _nudge(-30),
               icon: const Icon(LucideIcons.rotateCcw, size: 18),
               label: const Text('30s'),
             ),
             const SizedBox(width: 12),
             OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(minimumSize: const Size(96, 44)),
               onPressed: () => _nudge(30),
               icon: const Icon(LucideIcons.rotateCw, size: 18),
               label: const Text('30s'),
