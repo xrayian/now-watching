@@ -1,4 +1,4 @@
-package dev.xrayian.my_watch_history
+package dev.xrayian.mywatchhistory
 
 import io.flutter.embedding.android.FlutterActivity
 
