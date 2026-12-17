@@ -140,7 +140,7 @@ class TasteScreen extends ConsumerWidget {
                     final all = catalog.value?.titles ?? const <String, MediaTitle>{};
                     _finish(ref, [
                       for (final id in selected)
-                        if (all[id] case final t?) t,
+                        ?all[id],
                     ]);
                   },
                   child: Text(selected.isEmpty ? 'Continue' : 'Continue (${selected.length})'),

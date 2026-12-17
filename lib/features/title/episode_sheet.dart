@@ -192,7 +192,7 @@ class _EpisodeSheetState extends ConsumerState<EpisodeSheet> {
               OutlinedButton.icon(
                 onPressed: () => _startResume(p),
                 icon: const Icon(LucideIcons.timer, size: 18),
-                label: Text(resumeHere ? 'Stopped at ${formatClock(r!.seconds)}' : 'Stopped partway'),
+                label: Text(resumeHere ? 'Stopped at ${formatClock(r.seconds)}' : 'Stopped partway'),
               ),
             if (_editingResume) ...[
               ResumeEditor(
