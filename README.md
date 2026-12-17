@@ -68,9 +68,11 @@ Configuration is passed at build time with `--dart-define`. Nothing secret is co
 | Key | Used for |
 | --- | --- |
 | `TMDB_READ_TOKEN` | TMDB API read access token. Without it the app uses the bundled sample catalogue. |
-| `FIREBASE_API_KEY`, `FIREBASE_PROJECT_ID`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_STORAGE_BUCKET` | Firebase project |
-| `FIREBASE_ANDROID_APP_ID`, `FIREBASE_IOS_APP_ID`, `FIREBASE_IOS_BUNDLE_ID` | Firebase apps |
+| `FIREBASE_PROJECT_ID`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_STORAGE_BUCKET` | Firebase project |
+| `FIREBASE_ANDROID_API_KEY`, `FIREBASE_ANDROID_APP_ID` | Firebase Android app |
+| `FIREBASE_IOS_API_KEY`, `FIREBASE_IOS_APP_ID`, `FIREBASE_IOS_BUNDLE_ID` | Firebase iOS app |
 | `GOOGLE_SERVER_CLIENT_ID`, `GOOGLE_IOS_CLIENT_ID` | Google sign-in |
+| `APPLE_SIGN_IN` | Set to `true` once Sign in with Apple is set up. In CI it is a repository variable. |
 
 Without the Firebase keys the app runs in guest mode and keeps your library on the device.
 

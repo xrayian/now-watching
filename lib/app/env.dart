@@ -2,7 +2,12 @@ import 'package:flutter/foundation.dart';
 
 abstract final class Env {
   static const tmdbReadToken = String.fromEnvironment('TMDB_READ_TOKEN');
-  static const firebaseApiKey = String.fromEnvironment('FIREBASE_API_KEY');
+  static const firebaseAndroidApiKey = String.fromEnvironment(
+    'FIREBASE_ANDROID_API_KEY',
+  );
+  static const firebaseIosApiKey = String.fromEnvironment(
+    'FIREBASE_IOS_API_KEY',
+  );
   static const firebaseProjectId = String.fromEnvironment('FIREBASE_PROJECT_ID');
   static const firebaseMessagingSenderId = String.fromEnvironment(
     'FIREBASE_MESSAGING_SENDER_ID',
@@ -24,7 +29,14 @@ abstract final class Env {
     'GOOGLE_IOS_CLIENT_ID',
   );
 
+  static const appleSignIn = bool.fromEnvironment('APPLE_SIGN_IN');
+
   static bool get hasTmdb => tmdbReadToken.isNotEmpty;
+
+  static String get firebaseApiKey =>
+      defaultTargetPlatform == TargetPlatform.iOS
+      ? firebaseIosApiKey
+      : firebaseAndroidApiKey;
 
   static String get firebaseAppId =>
       defaultTargetPlatform == TargetPlatform.iOS

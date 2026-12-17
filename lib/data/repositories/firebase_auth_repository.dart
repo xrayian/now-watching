@@ -19,7 +19,7 @@ class FirebaseAuthRepository implements AuthRepository {
   bool get supportsGoogle => Env.hasGoogleSignIn;
 
   @override
-  bool get supportsApple => true;
+  bool get supportsApple => Env.appleSignIn;
 
   @override
   Stream<AppUser?> changes() => _auth.userChanges().map(
