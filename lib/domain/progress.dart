@@ -1,0 +1,137 @@
+import 'media_title.dart';
+import 'title_progress.dart';
+
+class EpisodeRef {
+  const EpisodeRef(this.season, this.episode);
+
+  final Season season;
+  final Episode episode;
+
+  String get code => 'S${season.number} E${episode.number}';
+}
+
+extension TitleProgressMath on MediaTitle {
+  int watchedCount(TitleProgress? p) {
+    if (p == null) return 0;
+    var count = 0;
+    for (final s in seasons) {
+      for (final e in s.episodes) {
+        if (p.hasEpisode(s.number, e.number)) count++;
+      }
+    }
+    return count;
+  }
+
+  bool isWatched(TitleProgress? p) {
+    if (p == null) return false;
+    if (isMovie) return p.movieWatched;
+    return episodeCount > 0 && watchedCount(p) == episodeCount;
+  }
+
+  bool isStarted(TitleProgress? p) {
+    if (p == null) return false;
+    if (isMovie) return p.movieWatched || p.resume != null;
+    return p.episodes.isNotEmpty;
+  }
+
+  bool isInProgress(TitleProgress? p) =>
+      isStarted(p) && !isWatched(p) && !(p?.dropped ?? false);
+
+  EpisodeRef? nextEpisode(TitleProgress? p) {
+    for (final s in seasons) {
+      for (final e in s.episodes) {
+        if (p == null || !p.hasEpisode(s.number, e.number)) {
+          return EpisodeRef(s, e);
+        }
+      }
+    }
+    return null;
+  }
+
+  EpisodeRef? episodeAt(int season, int episode) {
+    for (final s in seasons) {
+      if (s.number != season) continue;
+      for (final e in s.episodes) {
+        if (e.number == episode) return EpisodeRef(s, e);
+      }
+    }
+    return null;
+  }
+
+  EpisodeRef? previousOf(EpisodeRef ref) {
+    final si = seasons.indexOf(ref.season);
+    final ei = ref.season.episodes.indexOf(ref.episode);
+    if (ei > 0) return EpisodeRef(ref.season, ref.season.episodes[ei - 1]);
+    if (si > 0 && seasons[si - 1].episodes.isNotEmpty) {
+      final prev = seasons[si - 1];
+      return EpisodeRef(prev, prev.episodes.last);
+    }
+    return null;
+  }
+
+  EpisodeRef? nextOf(EpisodeRef ref) {
+    final si = seasons.indexOf(ref.season);
+    final ei = ref.season.episodes.indexOf(ref.episode);
+    if (ei < ref.season.episodes.length - 1) {
+      return EpisodeRef(ref.season, ref.season.episodes[ei + 1]);
+    }
+    if (si < seasons.length - 1 && seasons[si + 1].episodes.isNotEmpty) {
+      final next = seasons[si + 1];
+      return EpisodeRef(next, next.episodes.first);
+    }
+    return null;
+  }
+
+  double progressFraction(TitleProgress? p) {
+    if (isMovie) {
+      if (p?.movieWatched ?? false) return 1;
+      final r = p?.resume;
+      final total = (runtime ?? 0) * 60;
+      if (r == null || total == 0) return 0;
+      return (r.seconds / total).clamp(0, 1).toDouble();
+    }
+    final next = nextEpisode(p);
+    if (next == null) return 1;
+    final r = p?.resume;
+    if (r != null && r.isAt(next.season.number, next.episode.number)) {
+      final total = next.episode.runtime * 60;
+      if (total > 0) return (r.seconds / total).clamp(0, 1).toDouble();
+    }
+    return 0.04;
+  }
+
+  String progressLine(TitleProgress? p) {
+    if (isMovie) {
+      if (p?.movieWatched ?? false) return 'Watched';
+      final r = p?.resume;
+      if (r != null) {
+        return 'Stopped at ${formatClock(r.seconds)} of ${formatRuntime(runtime ?? 0)}';
+      }
+      return '$year · ${formatRuntime(runtime ?? 0)}';
+    }
+    final next = nextEpisode(p);
+    if (next == null) return 'All caught up';
+    final r = p?.resume;
+    final at = r != null && r.isAt(next.season.number, next.episode.number)
+        ? ' · ${formatClock(r.seconds)} in'
+        : '';
+    return '${next.code} · ${next.episode.title}$at';
+  }
+
+  int watchedMinutes(TitleProgress? p) {
+    if (p == null) return 0;
+    if (isMovie) return p.movieWatched ? (runtime ?? 0) : 0;
+    var minutes = 0;
+    for (final s in seasons) {
+      for (final e in s.episodes) {
+        if (p.hasEpisode(s.number, e.number)) minutes += e.runtime;
+      }
+    }
+    return minutes;
+  }
+
+  Set<String> allEpisodeKeys() => {
+    for (final s in seasons)
+      for (final e in s.episodes) TitleProgress.key(s.number, e.number),
+  };
+}
