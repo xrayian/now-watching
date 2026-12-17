@@ -8,6 +8,7 @@ class UserSettings {
     this.dismissed = const {},
     this.recentSearches = const [],
     this.syncRule = SyncRule.furthest,
+    this.avatar = '',
     this.loaded = false,
   });
 
@@ -25,6 +26,7 @@ class UserSettings {
         (r) => r.name == json['syncRule'],
         orElse: () => SyncRule.furthest,
       ),
+      avatar: (json['avatar'] as String?) ?? '',
       loaded: true,
     );
   }
@@ -35,6 +37,7 @@ class UserSettings {
   final Set<String> dismissed;
   final List<String> recentSearches;
   final SyncRule syncRule;
+  final String avatar;
   final bool loaded;
 
   UserSettings copyWith({
@@ -44,6 +47,7 @@ class UserSettings {
     Set<String>? dismissed,
     List<String>? recentSearches,
     SyncRule? syncRule,
+    String? avatar,
   }) => UserSettings(
     hideSpoilers: hideSpoilers ?? this.hideSpoilers,
     newEpisodeAlerts: newEpisodeAlerts ?? this.newEpisodeAlerts,
@@ -51,6 +55,7 @@ class UserSettings {
     dismissed: dismissed ?? this.dismissed,
     recentSearches: recentSearches ?? this.recentSearches,
     syncRule: syncRule ?? this.syncRule,
+    avatar: avatar ?? this.avatar,
     loaded: true,
   );
 
@@ -61,5 +66,6 @@ class UserSettings {
     'dismissed': dismissed.toList(),
     'recentSearches': recentSearches,
     'syncRule': syncRule.name,
+    'avatar': avatar,
   };
 }

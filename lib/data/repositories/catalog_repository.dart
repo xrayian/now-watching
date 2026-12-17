@@ -1,5 +1,6 @@
 import '../../domain/franchise.dart';
 import '../../domain/media_title.dart';
+import '../../domain/shelf.dart';
 import '../sources/asset_catalog_source.dart';
 import '../sources/tmdb_catalog_source.dart';
 
@@ -10,6 +11,8 @@ class CatalogRepository {
   final TmdbCatalogSource? tmdb;
 
   bool get usesTmdb => tmdb != null;
+
+  void refreshLists() => tmdb?.refreshLists();
 
   Future<AssetCatalog> bundled() => assets.load();
 
@@ -31,6 +34,19 @@ class CatalogRepository {
       }
     }
     return assets.trending();
+  }
+
+  Future<List<MediaTitle>> shelf(Shelf shelf) async {
+    final remote = tmdb;
+    if (remote != null) {
+      try {
+        final found = await remote.shelf(shelf);
+        if (found.isNotEmpty) return found;
+      } on Exception {
+        return assets.shelf(shelf);
+      }
+    }
+    return assets.shelf(shelf);
   }
 
   Future<List<MediaTitle>> search(String query) async {

@@ -108,9 +108,6 @@ class UnderlineTabs<T> extends StatelessWidget {
     required this.options,
     required this.selected,
     required this.onSelected,
-    this.top = false,
-    this.thickness = 3,
-    this.fontSize = 14,
     this.divider = true,
     super.key,
   });
@@ -118,9 +115,6 @@ class UnderlineTabs<T> extends StatelessWidget {
   final List<(T, String)> options;
   final T selected;
   final ValueChanged<T> onSelected;
-  final bool top;
-  final double thickness;
-  final double fontSize;
   final bool divider;
 
   @override
@@ -155,7 +149,6 @@ class UnderlineTabs<T> extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        if (top) _Bar(on: value == selected, thickness: thickness, duration: duration),
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 13),
                           child: AnimatedDefaultTextStyle(
@@ -163,12 +156,12 @@ class UnderlineTabs<T> extends StatelessWidget {
                             style: TextStyle(
                               color: value == selected ? Palette.text : Palette.textMuted,
                               fontWeight: FontWeight.w700,
-                              fontSize: fontSize,
+                              fontSize: 14,
                             ),
                             child: Text(label),
                           ),
                         ),
-                        if (!top) _Bar(on: value == selected, thickness: thickness, duration: duration),
+                        _Bar(on: value == selected, duration: duration),
                       ],
                     ),
                   ),
@@ -182,10 +175,9 @@ class UnderlineTabs<T> extends StatelessWidget {
 }
 
 class _Bar extends StatelessWidget {
-  const _Bar({required this.on, required this.thickness, required this.duration});
+  const _Bar({required this.on, required this.duration});
 
   final bool on;
-  final double thickness;
   final Duration duration;
 
   @override
@@ -193,11 +185,102 @@ class _Bar extends StatelessWidget {
     return AnimatedContainer(
       duration: duration,
       curve: Motion.decelerate,
-      height: thickness,
+      height: 3,
       width: on ? 28 : 0,
       decoration: BoxDecoration(
         color: Palette.accent,
-        borderRadius: BorderRadius.circular(thickness),
+        borderRadius: BorderRadius.circular(3),
+      ),
+    );
+  }
+}
+
+class SegmentTabs<T> extends StatelessWidget {
+  const SegmentTabs({
+    required this.options,
+    required this.selected,
+    required this.onSelected,
+    super.key,
+  });
+
+  final List<(T, String)> options;
+  final T selected;
+  final ValueChanged<T> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final duration = Motion.of(context, Motion.medium);
+    final index = options.indexWhere((o) => o.$1 == selected).clamp(0, options.length - 1);
+    return Container(
+      height: 48,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: Palette.surface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Palette.glassBorder),
+      ),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final width = box.maxWidth / options.length;
+          return Stack(
+            children: [
+              AnimatedPositioned(
+                duration: duration,
+                curve: Motion.standard,
+                left: width * index,
+                top: 0,
+                bottom: 0,
+                width: width,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Palette.accent,
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: const [
+                      BoxShadow(color: Palette.accentGlow, blurRadius: 12, offset: Offset(0, 2)),
+                    ],
+                  ),
+                ),
+              ),
+              Row(
+                children: [
+                  for (final (value, label) in options)
+                    Expanded(
+                      child: Semantics(
+                        button: true,
+                        selected: value == selected,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () {
+                            if (value == selected) return;
+                            HapticFeedback.selectionClick();
+                            onSelected(value);
+                          },
+                          child: Center(
+                            child: AnimatedDefaultTextStyle(
+                              duration: duration,
+                              curve: Motion.standard,
+                              style: TextStyle(
+                                color: value == selected ? Palette.accentInk : Palette.textMuted,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 14,
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 6),
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(label, maxLines: 1),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          );
+        },
       ),
     );
   }

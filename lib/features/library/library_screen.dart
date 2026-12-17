@@ -15,6 +15,7 @@ import '../../widgets/nav_space.dart';
 import '../../widgets/poster_art.dart';
 import '../../widgets/states.dart';
 import '../../widgets/title_row.dart';
+import '../../widgets/user_avatar.dart';
 import '../shell/tab_reselect.dart';
 import 'library_providers.dart';
 
@@ -91,7 +92,6 @@ class _ProfileHeader extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authStateProvider).value;
     final name = user?.name.trim() ?? '';
-    final initial = name.isEmpty ? '?' : name.characters.first.toUpperCase();
     final sub = user == null
         ? ''
         : user.isGuest
@@ -101,19 +101,32 @@ class _ProfileHeader extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(16, 12, 4, 0),
       child: Row(
         children: [
-          Container(
-            width: 56,
-            height: 56,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Palette.accent, Palette.accentDeep],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+          Semantics(
+            button: true,
+            label: 'Change profile picture',
+            child: Pressable(
+              onTap: () => showAvatarPicker(context, ref),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  const UserAvatar(size: 64),
+                  Positioned(
+                    right: -2,
+                    bottom: -2,
+                    child: Container(
+                      width: 24,
+                      height: 24,
+                      decoration: BoxDecoration(
+                        color: Palette.surfaceRaised,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Palette.background, width: 2),
+                      ),
+                      child: const Icon(LucideIcons.pencil, size: 12, color: Palette.text),
+                    ),
+                  ),
+                ],
               ),
-              borderRadius: BorderRadius.circular(8),
             ),
-            child: Text(initial, style: AppTheme.display(24).copyWith(color: Palette.accentInk)),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -512,6 +525,15 @@ class _SettingsSheet extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: Text('Settings', style: AppTheme.display(24)),
+            ),
+            ListTile(
+              leading: const UserAvatar(size: 28, ring: false),
+              title: const Text('Profile picture'),
+              subtitle: const Text('Your Google photo or a 3D emoji'),
+              onTap: () {
+                final nav = Navigator.of(context)..pop();
+                showAvatarPicker(nav.context, ref);
+              },
             ),
             SwitchListTile(
               secondary: const Icon(LucideIcons.eyeOff, size: 22),

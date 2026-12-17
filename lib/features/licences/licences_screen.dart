@@ -34,6 +34,12 @@ class LicencesScreen extends StatelessWidget {
             subtitle: 'CC BY 4.0 icons, SIL OFL 1.1 font, MIT code · brand icons',
             asset: 'assets/licenses/font_awesome.txt',
           ),
+          const _LicenceTile(
+            leading: Icon(LucideIcons.smile, size: 22),
+            title: 'Fluent Emoji',
+            subtitle: 'MIT licence · profile picture art by Microsoft',
+            asset: 'assets/licenses/fluent_emoji.txt',
+          ),
           ExpansionTile(
             leading: const Icon(LucideIcons.clapperboard, size: 22),
             title: const Text('TMDB'),

@@ -4,6 +4,7 @@ import '../data/sources/asset_catalog_source.dart';
 import '../domain/franchise.dart';
 import '../domain/media_title.dart';
 import '../domain/recommender.dart';
+import '../domain/shelf.dart';
 import 'core_providers.dart';
 import 'library_notifier.dart';
 import 'settings_notifier.dart';
@@ -38,6 +39,12 @@ final titleDetailsProvider = FutureProvider.family<MediaTitle?, String>(
 final trendingProvider = FutureProvider<List<MediaTitle>>(
   (ref) => ref.watch(catalogRepositoryProvider).trending(),
 );
+
+final shelfProvider = FutureProvider.family<List<MediaTitle>, Shelf>((ref, shelf) async {
+  final dismissed = ref.watch(settingsProvider.select((s) => s.dismissed));
+  final found = await ref.watch(catalogRepositoryProvider).shelf(shelf);
+  return found.where((t) => !dismissed.contains(t.id)).toList();
+});
 
 final knownTitlesProvider = FutureProvider<Map<String, MediaTitle>>((
   ref,

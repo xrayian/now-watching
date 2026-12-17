@@ -83,23 +83,58 @@ class NetImage extends StatelessWidget {
   final String url;
   final BoxFit fit;
 
+  static final _tmdb = RegExp(r'^(https://image\.tmdb\.org/t/p/)(w\d+|original)(/.+)$');
+
+  static const _posterSizes = [185, 342, 500, 780];
+  static const _wideSizes = [300, 780, 1280];
+  static const _stillSizes = [185, 300];
+
+  static (String, int?) sized(String url, double width, double height) {
+    final m = _tmdb.firstMatch(url);
+    if (m == null || !width.isFinite || width <= 0) return (url, null);
+    final poster = m[2] == 'w342';
+    final aspect = poster ? 2 / 3 : 16 / 9;
+    final need = height.isFinite ? (width > height * aspect ? width : height * aspect) : width;
+    final sizes = switch (m[2]) {
+      'w342' => _posterSizes,
+      'w300' => _stillSizes,
+      _ => _wideSizes,
+    };
+    final pick = sizes.where((s) => s >= need * 1.25).firstOrNull ??
+        sizes.where((s) => s >= need).firstOrNull;
+    final size = pick == null ? 'original' : 'w$pick';
+    return ('${m[1]}$size${m[3]}', need.ceil());
+  }
+
   @override
   Widget build(BuildContext context) {
     final still = MediaQuery.disableAnimationsOf(context);
-    return Image(
-      image: DiskCachedImage(url),
-      fit: fit,
-      gaplessPlayback: true,
-      frameBuilder: (_, child, frame, sync) {
-        if (sync || still) return child;
-        return AnimatedOpacity(
-          opacity: frame == null ? 0 : 1,
-          duration: const Duration(milliseconds: 260),
-          curve: Curves.easeOutCubic,
-          child: child,
+    final ratio = MediaQuery.devicePixelRatioOf(context);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final (src, decode) = sized(url, box.maxWidth * ratio, box.maxHeight * ratio);
+        final ImageProvider provider = decode == null
+            ? DiskCachedImage(src)
+            : ResizeImage(DiskCachedImage(src), width: decode, policy: ResizeImagePolicy.fit);
+        return Image(
+          image: provider,
+          fit: fit,
+          width: box.maxWidth.isFinite ? box.maxWidth : null,
+          height: box.maxHeight.isFinite ? box.maxHeight : null,
+          filterQuality: FilterQuality.medium,
+          gaplessPlayback: true,
+          frameBuilder: (_, child, frame, sync) {
+            if (sync || still) return child;
+            return AnimatedOpacity(
+              opacity: frame == null ? 0 : 1,
+              duration: const Duration(milliseconds: 260),
+              curve: Curves.easeOutCubic,
+              child: child,
+            );
+          },
+          errorBuilder: (_, _, _) => const SizedBox.shrink(),
         );
       },
-      errorBuilder: (_, _, _) => const SizedBox.shrink(),
     );
   }
 }
