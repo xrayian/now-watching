@@ -1,0 +1,326 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+import '../../domain/media_title.dart';
+import 'catalog_source.dart';
+
+class TmdbException implements Exception {
+  const TmdbException(this.statusCode);
+
+  final int statusCode;
+
+  @override
+  String toString() => 'TMDB request failed with $statusCode';
+}
+
+class TmdbCatalogSource implements CatalogSource {
+  TmdbCatalogSource({required String readToken, http.Client? client})
+    : _token = readToken,
+      _client = client ?? http.Client();
+
+  static const _host = 'api.themoviedb.org';
+  static const imageBase = 'https://image.tmdb.org/t/p';
+
+  final String _token;
+  final http.Client _client;
+  final _summaries = <String, MediaTitle>{};
+  final _details = <String, MediaTitle>{};
+
+  Future<Map<String, dynamic>> _get(
+    String path, [
+    Map<String, String> query = const {},
+  ]) async {
+    final uri = Uri.https(_host, '/3$path', {'language': 'en-US', ...query});
+    final res = await _client
+        .get(
+          uri,
+          headers: {
+            'Authorization': 'Bearer $_token',
+            'Accept': 'application/json',
+          },
+        )
+        .timeout(const Duration(seconds: 15));
+    if (res.statusCode != 200) throw TmdbException(res.statusCode);
+    return jsonDecode(res.body) as Map<String, dynamic>;
+  }
+
+  static (String, int)? parseId(String id) {
+    final parts = id.split(':');
+    if (parts.length != 2) return null;
+    final number = int.tryParse(parts[1]);
+    if (number == null || (parts[0] != 'tv' && parts[0] != 'movie')) {
+      return null;
+    }
+    return (parts[0], number);
+  }
+
+  @override
+  Future<MediaTitle?> summary(String id) async {
+    final cached = _summaries[id] ?? _details[id];
+    if (cached != null) return cached;
+    final parsed = parseId(id);
+    if (parsed == null) return null;
+    final (kind, number) = parsed;
+    final extras = kind == 'tv'
+        ? 'credits,recommendations,content_ratings'
+        : 'credits,recommendations,release_dates';
+    final json = await _get('/$kind/$number', {'append_to_response': extras});
+    final title = kind == 'tv' ? _series(id, json) : _movie(id, json);
+    _summaries[id] = title;
+    return title;
+  }
+
+  @override
+  Future<MediaTitle?> details(String id) async {
+    final cached = _details[id];
+    if (cached != null) return cached;
+    final base = await summary(id);
+    if (base == null || base.isMovie) return base;
+    final number = parseId(id)!.$2;
+    final seasons = await Future.wait([
+      for (final s in base.seasons) _season(number, s),
+    ]);
+    final full = MediaTitle(
+      id: base.id,
+      kind: base.kind,
+      anime: base.anime,
+      name: base.name,
+      year: base.year,
+      rating: base.rating,
+      genres: base.genres,
+      network: base.network,
+      creditLabel: base.creditLabel,
+      credit: base.credit,
+      cast: base.cast,
+      overview: base.overview,
+      palette: base.palette,
+      similar: base.similar,
+      seasons: seasons,
+      posterPath: base.posterPath,
+      backdropPath: base.backdropPath,
+    );
+    _details[id] = full;
+    return full;
+  }
+
+  Future<Season> _season(int tvId, Season placeholder) async {
+    try {
+      final json = await _get('/tv/$tvId/season/${placeholder.number}');
+      final episodes = [
+        for (final e in (json['episodes'] as List<dynamic>?) ?? [])
+          Episode(
+            number: (e as Map<String, dynamic>)['episode_number'] as int,
+            title: (e['name'] as String?) ?? 'Episode ${e['episode_number']}',
+            runtime: (e['runtime'] as int?) ?? placeholder.episodes.first.runtime,
+            overview: (e['overview'] as String?) ?? '',
+          ),
+      ];
+      return Season(
+        number: placeholder.number,
+        name: (json['name'] as String?) ?? placeholder.name,
+        episodes: episodes.isEmpty ? placeholder.episodes : episodes,
+      );
+    } on Exception {
+      return placeholder;
+    }
+  }
+
+  @override
+  Future<List<MediaTitle>> trending() async {
+    final json = await _get('/trending/all/week');
+    return _list(json);
+  }
+
+  @override
+  Future<List<MediaTitle>> search(String query) async {
+    if (query.trim().isEmpty) return const [];
+    final json = await _get('/search/multi', {
+      'query': query.trim(),
+      'include_adult': 'false',
+    });
+    return _list(json);
+  }
+
+  List<MediaTitle> _list(Map<String, dynamic> json) {
+    final out = <MediaTitle>[];
+    for (final r in (json['results'] as List<dynamic>?) ?? []) {
+      final m = r as Map<String, dynamic>;
+      final type = m['media_type'] as String?;
+      if (type != 'tv' && type != 'movie') continue;
+      final id = '$type:${m['id']}';
+      out.add(_summaries[id] ?? _lite(id, type!, m));
+    }
+    return out;
+  }
+
+  MediaTitle _lite(String id, String type, Map<String, dynamic> m) {
+    final date = (m['release_date'] ?? m['first_air_date']) as String?;
+    return MediaTitle(
+      id: id,
+      kind: type == 'tv' ? MediaKind.series : MediaKind.movie,
+      anime: _isAnime(m),
+      name: ((m['title'] ?? m['name']) as String?) ?? 'Untitled',
+      year: _year(date),
+      overview: (m['overview'] as String?) ?? '',
+      palette: MediaTitle.paletteFor(id),
+      posterPath: _image(m['poster_path'], 'w342'),
+      backdropPath: _image(m['backdrop_path'], 'w780'),
+    );
+  }
+
+  MediaTitle _series(String id, Map<String, dynamic> m) {
+    final runtimes = (m['episode_run_time'] as List<dynamic>?) ?? [];
+    final fallbackRuntime = runtimes.isEmpty ? 0 : runtimes.first as int;
+    final seasons = <Season>[];
+    for (final s in (m['seasons'] as List<dynamic>?) ?? []) {
+      final season = s as Map<String, dynamic>;
+      final number = season['season_number'] as int;
+      final count = (season['episode_count'] as int?) ?? 0;
+      if (number == 0 || count == 0) continue;
+      seasons.add(
+        Season(
+          number: number,
+          name: (season['name'] as String?) ?? 'Season $number',
+          episodes: [
+            for (var e = 1; e <= count; e++)
+              Episode(
+                number: e,
+                title: 'Episode $e',
+                runtime: fallbackRuntime,
+                overview: '',
+              ),
+          ],
+        ),
+      );
+    }
+    final first = _year(m['first_air_date'] as String?);
+    final last = _year(m['last_air_date'] as String?);
+    final ended = m['status'] == 'Ended' || m['status'] == 'Canceled';
+    final creators = [
+      for (final c in (m['created_by'] as List<dynamic>?) ?? [])
+        (c as Map<String, dynamic>)['name'] as String,
+    ];
+    final networks = (m['networks'] as List<dynamic>?) ?? [];
+    return MediaTitle(
+      id: id,
+      kind: MediaKind.series,
+      anime: _isAnime(m),
+      name: (m['name'] as String?) ?? 'Untitled',
+      year: ended && last != first && last.isNotEmpty ? '$first to $last' : first,
+      rating: _tvRating(m),
+      genres: _genres(m),
+      network: networks.isEmpty
+          ? null
+          : (networks.first as Map<String, dynamic>)['name'] as String?,
+      creditLabel: creators.isEmpty ? null : 'Created by',
+      credit: creators.isEmpty ? null : creators.join(', '),
+      cast: _cast(m),
+      overview: (m['overview'] as String?) ?? '',
+      palette: MediaTitle.paletteFor(id),
+      similar: _recommendations(m),
+      seasons: seasons,
+      posterPath: _image(m['poster_path'], 'w342'),
+      backdropPath: _image(m['backdrop_path'], 'w780'),
+    );
+  }
+
+  MediaTitle _movie(String id, Map<String, dynamic> m) {
+    final crew = ((m['credits'] as Map<String, dynamic>?)?['crew'] as List<dynamic>?) ?? [];
+    final directors = [
+      for (final c in crew)
+        if ((c as Map<String, dynamic>)['job'] == 'Director') c['name'] as String,
+    ];
+    return MediaTitle(
+      id: id,
+      kind: MediaKind.movie,
+      anime: _isAnime(m),
+      name: (m['title'] as String?) ?? 'Untitled',
+      year: _year(m['release_date'] as String?),
+      rating: _movieRating(m),
+      genres: _genres(m),
+      creditLabel: directors.isEmpty ? null : 'Directed by',
+      credit: directors.isEmpty ? null : directors.join(', '),
+      cast: _cast(m),
+      overview: (m['overview'] as String?) ?? '',
+      palette: MediaTitle.paletteFor(id),
+      similar: _recommendations(m),
+      runtime: m['runtime'] as int?,
+      posterPath: _image(m['poster_path'], 'w342'),
+      backdropPath: _image(m['backdrop_path'], 'w780'),
+    );
+  }
+
+  static String _year(String? date) =>
+      date == null || date.length < 4 ? '' : date.substring(0, 4);
+
+  static String? _image(Object? path, String size) =>
+      path is String && path.isNotEmpty ? '$imageBase/$size$path' : null;
+
+  static bool _isAnime(Map<String, dynamic> m) {
+    final genreIds = [
+      ...((m['genre_ids'] as List<dynamic>?) ?? []),
+      for (final g in (m['genres'] as List<dynamic>?) ?? [])
+        (g as Map<String, dynamic>)['id'],
+    ];
+    final countries = [
+      ...((m['origin_country'] as List<dynamic>?) ?? []),
+    ];
+    return genreIds.contains(16) &&
+        (m['original_language'] == 'ja' || countries.contains('JP'));
+  }
+
+  static List<String> _genres(Map<String, dynamic> m) => [
+    for (final g in (m['genres'] as List<dynamic>?) ?? [])
+      (g as Map<String, dynamic>)['name'] as String,
+  ];
+
+  static List<String> _cast(Map<String, dynamic> m) => [
+    for (final c in (((m['credits'] as Map<String, dynamic>?)?['cast']
+                as List<dynamic>?) ??
+            [])
+        .take(6))
+      (c as Map<String, dynamic>)['name'] as String,
+  ];
+
+  static List<String> _recommendations(Map<String, dynamic> m) {
+    final results =
+        ((m['recommendations'] as Map<String, dynamic>?)?['results']
+            as List<dynamic>?) ??
+        [];
+    return [
+      for (final r in results.take(12))
+        if ((r as Map<String, dynamic>)['media_type'] == 'tv' ||
+            r['media_type'] == 'movie')
+          '${r['media_type']}:${r['id']}',
+    ];
+  }
+
+  static String? _tvRating(Map<String, dynamic> m) {
+    final results =
+        ((m['content_ratings'] as Map<String, dynamic>?)?['results']
+            as List<dynamic>?) ??
+        [];
+    for (final r in results) {
+      final map = r as Map<String, dynamic>;
+      if (map['iso_3166_1'] == 'US') return map['rating'] as String?;
+    }
+    return null;
+  }
+
+  static String? _movieRating(Map<String, dynamic> m) {
+    final results =
+        ((m['release_dates'] as Map<String, dynamic>?)?['results']
+            as List<dynamic>?) ??
+        [];
+    for (final r in results) {
+      final map = r as Map<String, dynamic>;
+      if (map['iso_3166_1'] != 'US') continue;
+      for (final d in (map['release_dates'] as List<dynamic>?) ?? []) {
+        final cert = (d as Map<String, dynamic>)['certification'] as String?;
+        if (cert != null && cert.isNotEmpty) return cert;
+      }
+    }
+    return null;
+  }
+}

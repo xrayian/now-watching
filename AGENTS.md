@@ -51,9 +51,10 @@ Every change moves `feat-<name>` → `dev` → `staging` → `main` through a pu
 ## Architecture
 
 - `lib/app`: app shell, router, theme, system UI, licences and environment.
-- `lib/domain`: immutable models and pure logic with no Flutter or Firebase imports.
+- `lib/domain`: immutable models and pure logic. Only `dart:` and `package:flutter/painting.dart` imports.
 - `lib/data`: services that talk to Firebase, TMDB and assets, and repositories that expose them to the app.
-- `lib/features/<feature>`: views and their Riverpod notifiers.
+- `lib/state`: providers and notifiers shared by more than one feature (auth, catalogue, library, settings).
+- `lib/features/<feature>`: views and the notifiers only that feature uses.
 - `lib/widgets`: shared presentational widgets.
 
 State management uses Riverpod 3 without code generation:
