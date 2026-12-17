@@ -78,6 +78,20 @@ Without the Firebase keys the app runs in guest mode and keeps your library on t
 
 Every push to `main` builds a release APK with GitHub Actions and attaches it to a new release on the Releases tab, tagged with the version in `pubspec.yaml`.
 
+### Signing key
+
+Releases are signed with the key in the `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` secrets. Without them the APK uses a debug key, and a new version won't install over the old one.
+
+To create the key once:
+
+1. Create a fine-grained personal access token for this repository only, with **Secrets: Read and write** and a short expiry.
+2. Save it as a repository secret named `SIGNING_SETUP_TOKEN`.
+3. Run **Create signing key** from the Actions tab. It saves the four secrets and refuses to run if a key already exists.
+4. Download the `signing-key-backup` artifact, store it somewhere safe and private, then delete the artifact.
+5. Delete the `SIGNING_SETUP_TOKEN` secret and the token.
+
+Losing the key means existing installs can't be updated. If the app goes on Google Play, enrol in Play App Signing so this becomes an upload key that Google can reset.
+
 ## Credits
 
 - [Lucide](https://lucide.dev) icons, ISC licence. Some icons come from [Feather](https://feathericons.com), MIT licence.
