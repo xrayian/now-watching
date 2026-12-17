@@ -1,0 +1,1924 @@
+{
+ "titles": [
+  {
+   "id": "tv:1396",
+   "kind": "series",
+   "anime": false,
+   "name": "Breaking Bad",
+   "shortName": null,
+   "year": "2008 to 2013",
+   "rating": "TV-MA",
+   "genres": [
+    "Crime",
+    "Drama",
+    "Thriller"
+   ],
+   "network": "AMC",
+   "creditLabel": "Created by",
+   "credit": "Vince Gilligan",
+   "cast": [
+    "Bryan Cranston",
+    "Aaron Paul",
+    "Anna Gunn",
+    "Dean Norris",
+    "Betsy Brandt"
+   ],
+   "overview": "A high school chemistry teacher with a terminal diagnosis starts making meth with a former student to secure his family’s future, and the work slowly changes who he is.",
+   "palette": [
+    "FF7A6A1E",
+    "FF1F1A06"
+   ],
+   "similar": [
+    "movie:559969",
+    "tv:95396",
+    "movie:872585",
+    "tv:30991",
+    "movie:329865",
+    "movie:438631"
+   ],
+   "note": null,
+   "runtime": null,
+   "seasons": [
+    {
+     "number": 1,
+     "name": "Season 1",
+     "episodes": [
+      {
+       "number": 1,
+       "title": "Pilot",
+       "runtime": 58,
+       "overview": "Walter White, a chemistry teacher with a sudden cancer diagnosis, takes a reckless step to provide for his family."
+      },
+      {
+       "number": 2,
+       "title": "Cat’s in the Bag...",
+       "runtime": 48,
+       "overview": "Walt and Jesse scramble to deal with the fallout of their first deal gone wrong."
+      },
+      {
+       "number": 3,
+       "title": "...And the Bag’s in the River",
+       "runtime": 48,
+       "overview": "Walt struggles with a decision that tests how far he is willing to go."
+      },
+      {
+       "number": 4,
+       "title": "Cancer Man",
+       "runtime": 48,
+       "overview": "Walt tells his family about his illness, and Jesse pays a visit to his parents."
+      },
+      {
+       "number": 5,
+       "title": "Gray Matter",
+       "runtime": 48,
+       "overview": "Walt turns down an offer of help from old friends, and Jesse tries to go straight."
+      },
+      {
+       "number": 6,
+       "title": "Crazy Handful of Nothin’",
+       "runtime": 48,
+       "overview": "Walt sets rules for the partnership and confronts a dangerous distributor."
+      },
+      {
+       "number": 7,
+       "title": "A No-Rough-Stuff-Type Deal",
+       "runtime": 48,
+       "overview": "Walt and Jesse agree to a big order and need supplies fast."
+      }
+     ]
+    },
+    {
+     "number": 2,
+     "name": "Season 2",
+     "episodes": [
+      {
+       "number": 1,
+       "title": "Seven Thirty-Seven",
+       "runtime": 47,
+       "overview": "Walt and Jesse fear what their volatile distributor will do next."
+      },
+      {
+       "number": 2,
+       "title": "Grilled",
+       "runtime": 47,
+       "overview": "Walt and Jesse are held captive in a remote house in the desert."
+      },
+      {
+       "number": 3,
+       "title": "Bit by a Dead Bee",
+       "runtime": 47,
+       "overview": "Walt and Jesse each need a story to explain where they have been."
+      },
+      {
+       "number": 4,
+       "title": "Down",
+       "runtime": 47,
+       "overview": "Walt’s family grows distant, and Jesse loses his home."
+      },
+      {
+       "number": 5,
+       "title": "Breakage",
+       "runtime": 47,
+       "overview": "Walt and Jesse expand the business, and Hank struggles after a traumatic event."
+      },
+      {
+       "number": 6,
+       "title": "Peekaboo",
+       "runtime": 47,
+       "overview": "Jesse goes to collect money he is owed and finds a neglected child."
+      },
+      {
+       "number": 7,
+       "title": "Negro y Azul",
+       "runtime": 47,
+       "overview": "Rumours about the business spread, and Hank starts a new assignment in El Paso."
+      },
+      {
+       "number": 8,
+       "title": "Better Call Saul",
+       "runtime": 47,
+       "overview": "When one of their dealers is arrested, Walt and Jesse turn to a slippery lawyer."
+      },
+      {
+       "number": 9,
+       "title": "4 Days Out",
+       "runtime": 47,
+       "overview": "Walt and Jesse are stranded in the desert during a long cook."
+      },
+      {
+       "number": 10,
+       "title": "Over",
+       "runtime": 47,
+       "overview": "Walt gets good news about his health and finds it hard to let go of the business."
+      },
+      {
+       "number": 11,
+       "title": "Mandala",
+       "runtime": 47,
+       "overview": "Saul connects Walt with a careful new buyer."
+      },
+      {
+       "number": 12,
+       "title": "Phoenix",
+       "runtime": 47,
+       "overview": "Walt misses an important family moment while making a big delivery."
+      },
+      {
+       "number": 13,
+       "title": "ABQ",
+       "runtime": 47,
+       "overview": "A chain of events ends in disaster over Albuquerque."
+      }
+     ]
+    },
+    {
+     "number": 3,
+     "name": "Season 3",
+     "episodes": [
+      {
+       "number": 1,
+       "title": "No Más",
+       "runtime": 47,
+       "overview": "Walt tries to quit the business as his marriage falls apart."
+      },
+      {
+       "number": 2,
+       "title": "Caballo sin Nombre",
+       "runtime": 47,
+       "overview": "Walt pushes to stay close to his family, and dangerous visitors arrive."
+      },
+      {
+       "number": 3,
+       "title": "I.F.T.",
+       "runtime": 47,
+       "overview": "Walt moves back home without asking, and Skyler makes a choice of her own."
+      },
+      {
+       "number": 4,
+       "title": "Green Light",
+       "runtime": 47,
+       "overview": "Jesse starts cooking on his own, and Hank’s temper costs him."
+      },
+      {
+       "number": 5,
+       "title": "Más",
+       "runtime": 47,
+       "overview": "Walt is offered a fortune to come back and cook in a state-of-the-art lab."
+      },
+      {
+       "number": 6,
+       "title": "Sunset",
+       "runtime": 47,
+       "overview": "Walt starts work in the new lab with a new partner, and Hank closes in on a lead."
+      },
+      {
+       "number": 7,
+       "title": "One Minute",
+       "runtime": 47,
+       "overview": "Hank lashes out at Jesse, and two dangerous men set their sights on Hank."
+      },
+      {
+       "number": 8,
+       "title": "I See You",
+       "runtime": 47,
+       "overview": "The family waits at the hospital while Walt can’t leave the lab for long."
+      },
+      {
+       "number": 9,
+       "title": "Kafkaesque",
+       "runtime": 47,
+       "overview": "Jesse and Badger find a way to make extra money, and Skyler suggests a cover story."
+      },
+      {
+       "number": 10,
+       "title": "Fly",
+       "runtime": 47,
+       "overview": "Walt becomes obsessed with a fly loose in the lab."
+      },
+      {
+       "number": 11,
+       "title": "Abiquiu",
+       "runtime": 47,
+       "overview": "Skyler takes a role in Walt’s money, and Jesse meets someone at his support group."
+      },
+      {
+       "number": 12,
+       "title": "Half Measures",
+       "runtime": 47,
+       "overview": "Walt tries to protect Jesse from a dangerous mistake."
+      },
+      {
+       "number": 13,
+       "title": "Full Measure",
+       "runtime": 47,
+       "overview": "Walt and Jesse face the fallout as Gus moves against them."
+      }
+     ]
+    },
+    {
+     "number": 4,
+     "name": "Season 4",
+     "episodes": [
+      {
+       "number": 1,
+       "title": "Box Cutter",
+       "runtime": 47,
+       "overview": "Walt and Jesse wait to learn what Gus will do after the trouble at the lab."
+      },
+      {
+       "number": 2,
+       "title": "Thirty-Eight Snub",
+       "runtime": 47,
+       "overview": "Walt buys a gun, and Jesse throws a party that won’t stop."
+      },
+      {
+       "number": 3,
+       "title": "Open House",
+       "runtime": 47,
+       "overview": "Marie acts out, and Skyler looks for a business to clean the money."
+      },
+      {
+       "number": 4,
+       "title": "Bullet Points",
+       "runtime": 47,
+       "overview": "Skyler rehearses Walt’s cover story, and Hank studies a dead man’s notes."
+      },
+      {
+       "number": 5,
+       "title": "Shotgun",
+       "runtime": 47,
+       "overview": "Jesse is taken on a long errand with Mike."
+      },
+      {
+       "number": 6,
+       "title": "Cornered",
+       "runtime": 47,
+       "overview": "Skyler takes a trip, and Walt insists he is not the one in danger."
+      },
+      {
+       "number": 7,
+       "title": "Problem Dog",
+       "runtime": 47,
+       "overview": "Jesse is given a chance he never expected, and Hank shares a theory."
+      },
+      {
+       "number": 8,
+       "title": "Hermanos",
+       "runtime": 47,
+       "overview": "Gus is questioned by the police, and his past comes into view."
+      },
+      {
+       "number": 9,
+       "title": "Bug",
+       "runtime": 47,
+       "overview": "Walt and Jesse fall out as the pressure from Gus grows."
+      },
+      {
+       "number": 10,
+       "title": "Salud",
+       "runtime": 47,
+       "overview": "Jesse travels to Mexico with Gus and Mike."
+      },
+      {
+       "number": 11,
+       "title": "Crawl Space",
+       "runtime": 47,
+       "overview": "Walt realises how much danger his family is in."
+      },
+      {
+       "number": 12,
+       "title": "End Times",
+       "runtime": 47,
+       "overview": "Hank’s investigation forces Walt into a desperate plan."
+      },
+      {
+       "number": 13,
+       "title": "Face Off",
+       "runtime": 47,
+       "overview": "Walt teams up with an old enemy of Gus."
+      }
+     ]
+    },
+    {
+     "number": 5,
+     "name": "Season 5",
+     "episodes": [
+      {
+       "number": 1,
+       "title": "Live Free or Die",
+       "runtime": 47,
+       "overview": "Walt, Jesse and Mike pull off a risky plan to destroy evidence."
+      },
+      {
+       "number": 2,
+       "title": "Madrigal",
+       "runtime": 47,
+       "overview": "Mike is questioned, and Walt pushes to restart the business."
+      },
+      {
+       "number": 3,
+       "title": "Hazard Pay",
+       "runtime": 47,
+       "overview": "Walt, Jesse and Mike set up a new way to cook."
+      },
+      {
+       "number": 4,
+       "title": "Fifty-One",
+       "runtime": 47,
+       "overview": "Walt celebrates his birthday as Skyler grows more afraid."
+      },
+      {
+       "number": 5,
+       "title": "Dead Freight",
+       "runtime": 47,
+       "overview": "The team plans a heist on a moving train."
+      },
+      {
+       "number": 6,
+       "title": "Buyout",
+       "runtime": 47,
+       "overview": "Jesse and Mike want out, but Walt has other ideas."
+      },
+      {
+       "number": 7,
+       "title": "Say My Name",
+       "runtime": 47,
+       "overview": "Walt proposes a new deal, and Mike’s time runs short."
+      },
+      {
+       "number": 8,
+       "title": "Gliding Over All",
+       "runtime": 47,
+       "overview": "Walt deals with loose ends and builds an empire."
+      },
+      {
+       "number": 9,
+       "title": "Blood Money",
+       "runtime": 47,
+       "overview": "Hank faces a discovery that changes everything."
+      },
+      {
+       "number": 10,
+       "title": "Buried",
+       "runtime": 47,
+       "overview": "Skyler weighs her options, and Walt hides his money."
+      },
+      {
+       "number": 11,
+       "title": "Confessions",
+       "runtime": 47,
+       "overview": "Walt and Jesse each make a choice about what they know."
+      },
+      {
+       "number": 12,
+       "title": "Rabid Dog",
+       "runtime": 47,
+       "overview": "Jesse goes missing, and Walt tries to find him first."
+      },
+      {
+       "number": 13,
+       "title": "To’hajiilee",
+       "runtime": 47,
+       "overview": "Hank and Jesse set a trap."
+      },
+      {
+       "number": 14,
+       "title": "Ozymandias",
+       "runtime": 47,
+       "overview": "Everything Walt built comes crashing down."
+      },
+      {
+       "number": 15,
+       "title": "Granite State",
+       "runtime": 47,
+       "overview": "Walt hides in isolation while his family copes without him."
+      },
+      {
+       "number": 16,
+       "title": "Felina",
+       "runtime": 55,
+       "overview": "Walt returns to Albuquerque one last time."
+      }
+     ]
+    }
+   ],
+   "episodeRuntime": 58
+  },
+  {
+   "id": "tv:95396",
+   "kind": "series",
+   "anime": false,
+   "name": "Severance",
+   "shortName": null,
+   "year": "2022 to now",
+   "rating": "TV-MA",
+   "genres": [
+    "Drama",
+    "Mystery",
+    "Sci-fi"
+   ],
+   "network": "Apple TV+",
+   "creditLabel": "Created by",
+   "credit": "Dan Erickson",
+   "cast": [
+    "Adam Scott",
+    "Britt Lower",
+    "Patricia Arquette",
+    "John Turturro",
+    "Zach Cherry"
+   ],
+   "overview": "Mark leads a team at Lumon Industries, where employees have had their memories surgically split between work and home.",
+   "palette": [
+    "FF2C6A86",
+    "FF0B1C25"
+   ],
+   "similar": [
+    "movie:329865",
+    "tv:1396",
+    "movie:872585",
+    "movie:693134",
+    "tv:30991",
+    "movie:129"
+   ],
+   "note": null,
+   "runtime": null,
+   "seasons": [
+    {
+     "number": 1,
+     "name": "Season 1",
+     "episodes": [
+      {
+       "number": 1,
+       "title": "Good News About Hell",
+       "runtime": 57,
+       "overview": "Mark leads a team whose memories are split between work and home, and a new hire joins."
+      },
+      {
+       "number": 2,
+       "title": "Half Loop",
+       "runtime": 53,
+       "overview": "Helly tries to resign, and Mark meets a stranger who knew a former colleague."
+      },
+      {
+       "number": 3,
+       "title": "In Perpetuity",
+       "runtime": 50,
+       "overview": "The team tours the Perpetuity Wing, and Helly plans her escape."
+      },
+      {
+       "number": 4,
+       "title": "The You You Are",
+       "runtime": 45,
+       "overview": "Irving finds something odd in his department, and Helly’s protest grows."
+      },
+      {
+       "number": 5,
+       "title": "The Grim Barbarity of Optics and Design",
+       "runtime": 45,
+       "overview": "Mark visits a different department, and the team faces a punishment."
+      },
+      {
+       "number": 6,
+       "title": "Hide and Seek",
+       "runtime": 44,
+       "overview": "Helly gets an answer from her outside self, and Mark’s suspicions grow."
+      },
+      {
+       "number": 7,
+       "title": "Defiant Jazz",
+       "runtime": 52,
+       "overview": "The team celebrates, and they stumble onto a way to reach the outside."
+      },
+      {
+       "number": 8,
+       "title": "What’s for Dinner?",
+       "runtime": 44,
+       "overview": "Mark goes to a dinner party while the team puts a plan in motion."
+      },
+      {
+       "number": 9,
+       "title": "The We We Are",
+       "runtime": 40,
+       "overview": "The team wakes up outside of work for the first time."
+      }
+     ]
+    },
+    {
+     "number": 2,
+     "name": "Season 2",
+     "episodes": [
+      {
+       "number": 1,
+       "title": "Hello, Ms. Cobel",
+       "runtime": 50,
+       "overview": "Mark returns to Lumon and finds his team has changed."
+      },
+      {
+       "number": 2,
+       "title": "Goodbye, Mrs. Selvig",
+       "runtime": 48,
+       "overview": "Mark looks for answers inside and outside the office."
+      },
+      {
+       "number": 3,
+       "title": "Who Is Alive?",
+       "runtime": 50,
+       "overview": "The team meets a new face, and questions about Lumon grow."
+      },
+      {
+       "number": 4,
+       "title": "Woe’s Hollow",
+       "runtime": 52,
+       "overview": "The team goes on a company outing in the snow."
+      },
+      {
+       "number": 5,
+       "title": "Trojan’s Horse",
+       "runtime": 48,
+       "overview": "Mark tries to reach the other half of himself."
+      },
+      {
+       "number": 6,
+       "title": "Attila",
+       "runtime": 48,
+       "overview": "A night out brings old secrets to the surface."
+      },
+      {
+       "number": 7,
+       "title": "Chikhai Bardo",
+       "runtime": 52,
+       "overview": "The story turns to Gemma’s past."
+      },
+      {
+       "number": 8,
+       "title": "Sweet Vitriol",
+       "runtime": 45,
+       "overview": "Cobel returns to her hometown."
+      },
+      {
+       "number": 9,
+       "title": "The After Hours",
+       "runtime": 45,
+       "overview": "The team makes a decision while Lumon grows suspicious."
+      },
+      {
+       "number": 10,
+       "title": "Cold Harbor",
+       "runtime": 76,
+       "overview": "Mark faces the final stage of the project."
+      }
+     ]
+    }
+   ],
+   "episodeRuntime": 57
+  },
+  {
+   "id": "tv:30991",
+   "kind": "series",
+   "anime": true,
+   "name": "Cowboy Bebop",
+   "shortName": null,
+   "year": "1998 to 1999",
+   "rating": "TV-14",
+   "genres": [
+    "Anime",
+    "Sci-fi",
+    "Neo-noir"
+   ],
+   "network": "Sunrise",
+   "creditLabel": "Directed by",
+   "credit": "Shin’ichirō Watanabe",
+   "cast": [
+    "Kōichi Yamadera",
+    "Unshō Ishizuka",
+    "Megumi Hayashibara"
+   ],
+   "overview": "In 2071, a crew of broke bounty hunters roams the solar system on the ship Bebop, chasing bounties and their own pasts.",
+   "palette": [
+    "FFB0402C",
+    "FF2A0E09"
+   ],
+   "similar": [
+    "movie:11299",
+    "movie:129",
+    "tv:95396",
+    "tv:1396",
+    "movie:693134",
+    "movie:329865"
+   ],
+   "note": null,
+   "runtime": null,
+   "seasons": [
+    {
+     "number": 1,
+     "name": "Season 1",
+     "episodes": [
+      {
+       "number": 1,
+       "title": "Asteroid Blues",
+       "runtime": 24,
+       "overview": "Spike and Jet chase a bounty on a dealer smuggling a dangerous drug."
+      },
+      {
+       "number": 2,
+       "title": "Stray Dog Strut",
+       "runtime": 24,
+       "overview": "A bounty takes a turn when a data dog joins the crew."
+      },
+      {
+       "number": 3,
+       "title": "Honky Tonk Women",
+       "runtime": 24,
+       "overview": "Faye Valentine enters the picture at a space casino."
+      },
+      {
+       "number": 4,
+       "title": "Gateway Shuffle",
+       "runtime": 24,
+       "overview": "An eco-terrorist group holds a city hostage."
+      },
+      {
+       "number": 5,
+       "title": "Ballad of Fallen Angels",
+       "runtime": 24,
+       "overview": "Spike faces a figure from his past in the Red Dragon syndicate."
+      },
+      {
+       "number": 6,
+       "title": "Sympathy for the Devil",
+       "runtime": 24,
+       "overview": "The crew hunts a strange boy who plays the harmonica."
+      },
+      {
+       "number": 7,
+       "title": "Heavy Metal Queen",
+       "runtime": 24,
+       "overview": "Spike meets a tough trucker while hunting a bomber."
+      },
+      {
+       "number": 8,
+       "title": "Waltz for Venus",
+       "runtime": 24,
+       "overview": "Spike gives fighting lessons to a man on Venus."
+      },
+      {
+       "number": 9,
+       "title": "Jamming with Edward",
+       "runtime": 24,
+       "overview": "A young hacker crosses paths with the crew as they chase a satellite vandal."
+      },
+      {
+       "number": 10,
+       "title": "Ganymede Elegy",
+       "runtime": 24,
+       "overview": "Jet returns to Ganymede and faces an old love."
+      },
+      {
+       "number": 11,
+       "title": "Toys in the Attic",
+       "runtime": 24,
+       "overview": "Something lurks in the Bebop’s fridge."
+      },
+      {
+       "number": 12,
+       "title": "Jupiter Jazz (Part 1)",
+       "runtime": 24,
+       "overview": "Faye leaves, and Spike hears news of Julia."
+      },
+      {
+       "number": 13,
+       "title": "Jupiter Jazz (Part 2)",
+       "runtime": 24,
+       "overview": "Spike confronts Vicious on Callisto."
+      },
+      {
+       "number": 14,
+       "title": "Bohemian Rhapsody",
+       "runtime": 24,
+       "overview": "The crew hunts a gang hitting gate toll booths."
+      },
+      {
+       "number": 15,
+       "title": "My Funny Valentine",
+       "runtime": 24,
+       "overview": "Faye’s past comes into focus."
+      },
+      {
+       "number": 16,
+       "title": "Black Dog Serenade",
+       "runtime": 24,
+       "overview": "Jet chases the man who cost him his arm."
+      },
+      {
+       "number": 17,
+       "title": "Mushroom Samba",
+       "runtime": 24,
+       "overview": "Ed and Ein go looking for food while the Bebop is stranded."
+      },
+      {
+       "number": 18,
+       "title": "Speak Like a Child",
+       "runtime": 24,
+       "overview": "A mysterious tape arrives for Faye."
+      },
+      {
+       "number": 19,
+       "title": "Wild Horses",
+       "runtime": 24,
+       "overview": "Spike’s ship needs repairs as the crew hunts space pirates."
+      },
+      {
+       "number": 20,
+       "title": "Pierrot le Fou",
+       "runtime": 24,
+       "overview": "Spike faces an assassin who seems impossible to stop."
+      },
+      {
+       "number": 21,
+       "title": "Boogie Woogie Feng Shui",
+       "runtime": 24,
+       "overview": "Jet helps a girl look for her missing father."
+      },
+      {
+       "number": 22,
+       "title": "Cowboy Funk",
+       "runtime": 24,
+       "overview": "Spike meets a rival bounty hunter."
+      },
+      {
+       "number": 23,
+       "title": "Brain Scratch",
+       "runtime": 24,
+       "overview": "Faye goes undercover in a cult."
+      },
+      {
+       "number": 24,
+       "title": "Hard Luck Woman",
+       "runtime": 24,
+       "overview": "Faye and Ed revisit their pasts."
+      },
+      {
+       "number": 25,
+       "title": "The Real Folk Blues (Part 1)",
+       "runtime": 24,
+       "overview": "The Red Dragon syndicate makes its move."
+      },
+      {
+       "number": 26,
+       "title": "The Real Folk Blues (Part 2)",
+       "runtime": 24,
+       "overview": "Spike settles things with Vicious."
+      }
+     ]
+    }
+   ],
+   "episodeRuntime": 24
+  },
+  {
+   "id": "movie:438631",
+   "kind": "movie",
+   "anime": false,
+   "name": "Dune",
+   "shortName": null,
+   "year": "2021",
+   "rating": "PG-13",
+   "genres": [
+    "Sci-fi",
+    "Adventure"
+   ],
+   "network": null,
+   "creditLabel": "Directed by",
+   "credit": "Denis Villeneuve",
+   "cast": [
+    "Timothée Chalamet",
+    "Rebecca Ferguson",
+    "Oscar Isaac"
+   ],
+   "overview": "Paul Atreides travels with his family to the desert planet Arrakis, the only source of the most valuable substance in the universe.",
+   "palette": [
+    "FFB07A3A",
+    "FF2E1C0B"
+   ],
+   "similar": [
+    "movie:693134",
+    "movie:329865",
+    "movie:872585",
+    "movie:10195",
+    "movie:118340",
+    "tv:95396"
+   ],
+   "note": null,
+   "runtime": 155,
+   "seasons": []
+  },
+  {
+   "id": "movie:693134",
+   "kind": "movie",
+   "anime": false,
+   "name": "Dune: Part Two",
+   "shortName": null,
+   "year": "2024",
+   "rating": "PG-13",
+   "genres": [
+    "Sci-fi",
+    "Adventure"
+   ],
+   "network": null,
+   "creditLabel": "Directed by",
+   "credit": "Denis Villeneuve",
+   "cast": [
+    "Timothée Chalamet",
+    "Zendaya",
+    "Rebecca Ferguson"
+   ],
+   "overview": "Paul joins the Fremen and seeks revenge against the people who destroyed his family.",
+   "palette": [
+    "FFC2602E",
+    "FF2E1306"
+   ],
+   "similar": [
+    "movie:329865",
+    "movie:438631",
+    "movie:872585",
+    "tv:95396",
+    "movie:284054",
+    "movie:129"
+   ],
+   "note": null,
+   "runtime": 166,
+   "seasons": []
+  },
+  {
+   "id": "movie:329865",
+   "kind": "movie",
+   "anime": false,
+   "name": "Arrival",
+   "shortName": null,
+   "year": "2016",
+   "rating": "PG-13",
+   "genres": [
+    "Sci-fi",
+    "Drama"
+   ],
+   "network": null,
+   "creditLabel": "Directed by",
+   "credit": "Denis Villeneuve",
+   "cast": [
+    "Amy Adams",
+    "Jeremy Renner",
+    "Forest Whitaker"
+   ],
+   "overview": "A linguist is recruited to communicate with mysterious visitors after twelve spacecraft land around the world.",
+   "palette": [
+    "FF5A6878",
+    "FF12161B"
+   ],
+   "similar": [
+    "movie:693134",
+    "movie:438631",
+    "movie:872585",
+    "tv:95396",
+    "movie:129",
+    "movie:284052"
+   ],
+   "note": null,
+   "runtime": 116,
+   "seasons": []
+  },
+  {
+   "id": "movie:129",
+   "kind": "movie",
+   "anime": true,
+   "name": "Spirited Away",
+   "shortName": null,
+   "year": "2001",
+   "rating": "PG",
+   "genres": [
+    "Anime",
+    "Fantasy"
+   ],
+   "network": null,
+   "creditLabel": "Directed by",
+   "credit": "Hayao Miyazaki",
+   "cast": [
+    "Rumi Hiiragi",
+    "Miyu Irino",
+    "Mari Natsuki"
+   ],
+   "overview": "A young girl wanders into a world of spirits and must work in a bathhouse to free her parents.",
+   "palette": [
+    "FF3D7A5E",
+    "FF0E231A"
+   ],
+   "similar": [
+    "tv:30991",
+    "movie:11299",
+    "movie:329865",
+    "movie:438631",
+    "tv:95396",
+    "movie:118340"
+   ],
+   "note": null,
+   "runtime": 125,
+   "seasons": []
+  },
+  {
+   "id": "movie:872585",
+   "kind": "movie",
+   "anime": false,
+   "name": "Oppenheimer",
+   "shortName": null,
+   "year": "2023",
+   "rating": "R",
+   "genres": [
+    "Drama",
+    "History"
+   ],
+   "network": null,
+   "creditLabel": "Directed by",
+   "credit": "Christopher Nolan",
+   "cast": [
+    "Cillian Murphy",
+    "Emily Blunt",
+    "Matt Damon"
+   ],
+   "overview": "The story of J. Robert Oppenheimer and the race to build the atomic bomb.",
+   "palette": [
+    "FFA0501E",
+    "FF1E0A02"
+   ],
+   "similar": [
+    "movie:329865",
+    "movie:693134",
+    "tv:1396",
+    "tv:95396",
+    "movie:438631",
+    "movie:100402"
+   ],
+   "note": null,
+   "runtime": 180,
+   "seasons": []
+  },
+  {
+   "id": "movie:559969",
+   "kind": "movie",
+   "anime": false,
+   "name": "El Camino: A Breaking Bad Movie",
+   "shortName": "El Camino",
+   "year": "2019",
+   "rating": "TV-MA",
+   "genres": [
+    "Crime",
+    "Drama",
+    "Thriller"
+   ],
+   "network": null,
+   "creditLabel": "Directed by",
+   "credit": "Vince Gilligan",
+   "cast": [
+    "Aaron Paul",
+    "Jesse Plemons",
+    "Krysten Ritter"
+   ],
+   "overview": "Jesse Pinkman runs from his past and searches for a way to start over.",
+   "palette": [
+    "FF6B5A3A",
+    "FF1A150B"
+   ],
+   "similar": [
+    "tv:1396",
+    "movie:872585",
+    "tv:95396",
+    "movie:329865",
+    "movie:693134",
+    "tv:30991"
+   ],
+   "note": "Best watched after the Breaking Bad finale. It picks up where the show ends.",
+   "runtime": 122,
+   "seasons": []
+  },
+  {
+   "id": "movie:11299",
+   "kind": "movie",
+   "anime": true,
+   "name": "Cowboy Bebop: The Movie",
+   "shortName": "Bebop: The Movie",
+   "year": "2001",
+   "rating": "R",
+   "genres": [
+    "Anime",
+    "Sci-fi",
+    "Action"
+   ],
+   "network": null,
+   "creditLabel": "Directed by",
+   "credit": "Shin’ichirō Watanabe",
+   "cast": [
+    "Kōichi Yamadera",
+    "Megumi Hayashibara",
+    "Unshō Ishizuka"
+   ],
+   "overview": "The Bebop crew chases a terrorist who threatens to unleash a deadly virus on Mars.",
+   "palette": [
+    "FF7A2E46",
+    "FF1E0A11"
+   ],
+   "similar": [
+    "tv:30991",
+    "movie:129",
+    "movie:438631",
+    "movie:329865",
+    "movie:118340",
+    "tv:95396"
+   ],
+   "note": null,
+   "runtime": 115,
+   "seasons": []
+  },
+  {
+   "id": "movie:1726",
+   "kind": "movie",
+   "anime": false,
+   "name": "Iron Man",
+   "shortName": null,
+   "year": "2008",
+   "rating": "PG-13",
+   "genres": [
+    "Action",
+    "Sci-fi",
+    "Adventure"
+   ],
+   "network": null,
+   "creditLabel": "Directed by",
+   "credit": "Jon Favreau",
+   "cast": [
+    "Robert Downey Jr.",
+    "Gwyneth Paltrow",
+    "Jeff Bridges"
+   ],
+   "overview": "After being held captive, billionaire inventor Tony Stark builds a suit of armour to fight back.",
+   "palette": [
+    "FF9A2A22",
+    "FF0D0D12"
+   ],
+   "similar": [],
+   "note": null,
+   "runtime": 126,
+   "seasons": []
+  },
+  {
+   "id": "movie:1724",
+   "kind": "movie",
+   "anime": false,
+   "name": "The Incredible Hulk",
+   "shortName": null,
+   "year": "2008",
+   "rating": "PG-13",
+   "genres": [
+    "Action",
+    "Sci-fi",
+    "Adventure"
+   ],
+   "network": null,
+   "creditLabel": "Directed by",
+   "credit": "Louis Leterrier",
+   "cast": [
+    "Edward Norton",
+    "Liv Tyler",
+    "Tim Roth"
+   ],
+   "overview": "Bruce Banner hides from the military while searching for a cure for the monster within.",
+   "palette": [
+    "FF3E6B2E",
+    "FF0D0D12"
+   ],
+   "similar": [],
+   "note": null,
+   "runtime": 112,
+   "seasons": []
+  },
+  {
+   "id": "movie:10138",
+   "kind": "movie",
+   "anime": false,
+   "name": "Iron Man 2",
+   "shortName": null,
+   "year": "2010",
+   "rating": "PG-13",
+   "genres": [
+    "Action",
+    "Sci-fi",
+    "Adventure"
+   ],
+   "network": null,
+   "creditLabel": "Directed by",
+   "credit": "Jon Favreau",
+   "cast": [
+    "Robert Downey Jr.",
+    "Gwyneth Paltrow",
+    "Don Cheadle"
+   ],
+   "overview": "Tony faces pressure to share his technology and a new enemy with a grudge.",
+   "palette": [
+    "FF8A3A2A",
+    "FF0D0D12"
+   ],
+   "similar": [],
+   "note": null,
+   "runtime": 124,
+   "seasons": []
+  },
+  {
+   "id": "movie:10195",
+   "kind": "movie",
+   "anime": false,
+   "name": "Thor",
+   "shortName": null,
+   "year": "2011",
+   "rating": "PG-13",
+   "genres": [
+    "Action",
+    "Sci-fi",
+    "Adventure"
+   ],
+   "network": null,
+   "creditLabel": "Directed by",
+   "credit": "Kenneth Branagh",
+   "cast": [
+    "Chris Hemsworth",
+    "Natalie Portman",
+    "Tom Hiddleston"
+   ],
+   "overview": "The arrogant god Thor is cast down to Earth and must prove himself worthy.",
+   "palette": [
+    "FF4A5A8A",
+    "FF0D0D12"
+   ],
+   "similar": [],
+   "note": null,
+   "runtime": 115,
+   "seasons": []
+  },
+  {
+   "id": "movie:1771",
+   "kind": "movie",
+   "anime": false,
+   "name": "Captain America: The First Avenger",
+   "shortName": null,
+   "year": "2011",
+   "rating": "PG-13",
+   "genres": [
+    "Action",
+    "Sci-fi",
+    "Adventure"
+   ],
+   "network": null,
+   "creditLabel": "Directed by",
+   "credit": "Joe Johnston",
+   "cast": [
+    "Chris Evans",
+    "Hayley Atwell",
+    "Hugo Weaving"
+   ],
+   "overview": "Frail Steve Rogers becomes a super-soldier to fight in the Second World War.",
+   "palette": [
+    "FF2E4A7A",
+    "FF0D0D12"
+   ],
+   "similar": [],
+   "note": null,
+   "runtime": 124,
+   "seasons": []
+  },
+  {
+   "id": "movie:24428",
+   "kind": "movie",
+   "anime": false,
+   "name": "The Avengers",
+   "shortName": null,
+   "year": "2012",
+   "rating": "PG-13",
+   "genres": [
+    "Action",
+    "Sci-fi",
+    "Adventure"
+   ],
+   "network": null,
+   "creditLabel": "Directed by",
+   "credit": "Joss Whedon",
+   "cast": [
+    "Robert Downey Jr.",
+    "Chris Evans",
+    "Scarlett Johansson"
+   ],
+   "overview": "Nick Fury assembles a team of heroes to stop Loki’s invasion of Earth.",
+   "palette": [
+    "FF3A3F5A",
+    "FF0D0D12"
+   ],
+   "similar": [],
+   "note": null,
+   "runtime": 143,
+   "seasons": []
+  },
+  {
+   "id": "movie:68721",
+   "kind": "movie",
+   "anime": false,
+   "name": "Iron Man 3",
+   "shortName": null,
+   "year": "2013",
+   "rating": "PG-13",
+   "genres": [
+    "Action",
+    "Sci-fi",
+    "Adventure"
+   ],
+   "network": null,
+   "creditLabel": "Directed by",
+   "credit": "Shane Black",
+   "cast": [
+    "Robert Downey Jr.",
+    "Gwyneth Paltrow",
+    "Guy Pearce"
+   ],
+   "overview": "Tony battles anxiety and a terrorist known as the Mandarin.",
+   "palette": [
+    "FF8A2A3A",
+    "FF0D0D12"
+   ],
+   "similar": [],
+   "note": null,
+   "runtime": 130,
+   "seasons": []
+  },
+  {
+   "id": "movie:76338",
+   "kind": "movie",
+   "anime": false,
+   "name": "Thor: The Dark World",
+   "shortName": null,
+   "year": "2013",
+   "rating": "PG-13",
+   "genres": [
+    "Action",
+    "Sci-fi",
+    "Adventure"
+   ],
+   "network": null,
+   "creditLabel": "Directed by",
+   "credit": "Alan Taylor",
+   "cast": [
+    "Chris Hemsworth",
+    "Natalie Portman",
+    "Tom Hiddleston"
+   ],
+   "overview": "Thor fights an ancient enemy who wants to plunge the universe into darkness.",
+   "palette": [
+    "FF4A3A5A",
+    "FF0D0D12"
+   ],
+   "similar": [],
+   "note": null,
+   "runtime": 112,
+   "seasons": []
+  },
+  {
+   "id": "movie:100402",
+   "kind": "movie",
+   "anime": false,
+   "name": "Captain America: The Winter Soldier",
+   "shortName": null,
+   "year": "2014",
+   "rating": "PG-13",
+   "genres": [
+    "Action",
+    "Sci-fi",
+    "Adventure"
+   ],
+   "network": null,
+   "creditLabel": "Directed by",
+   "credit": "Anthony Russo, Joe Russo",
+   "cast": [
+    "Chris Evans",
+    "Scarlett Johansson",
+    "Sebastian Stan"
+   ],
+   "overview": "Steve uncovers a conspiracy inside S.H.I.E.L.D. and faces a mysterious assassin.",
+   "palette": [
+    "FF2A4A5A",
+    "FF0D0D12"
+   ],
+   "similar": [],
+   "note": null,
+   "runtime": 136,
+   "seasons": []
+  },
+  {
+   "id": "movie:118340",
+   "kind": "movie",
+   "anime": false,
+   "name": "Guardians of the Galaxy",
+   "shortName": null,
+   "year": "2014",
+   "rating": "PG-13",
+   "genres": [
+    "Action",
+    "Sci-fi",
+    "Adventure"
+   ],
+   "network": null,
+   "creditLabel": "Directed by",
+   "credit": "James Gunn",
+   "cast": [
+    "Chris Pratt",
+    "Zoe Saldaña",
+    "Dave Bautista"
+   ],
+   "overview": "A band of misfits teams up to keep a powerful orb out of the wrong hands.",
+   "palette": [
+    "FF7A3A7A",
+    "FF0D0D12"
+   ],
+   "similar": [],
+   "note": null,
+   "runtime": 121,
+   "seasons": []
+  },
+  {
+   "id": "movie:99861",
+   "kind": "movie",
+   "anime": false,
+   "name": "Avengers: Age of Ultron",
+   "shortName": null,
+   "year": "2015",
+   "rating": "PG-13",
+   "genres": [
+    "Action",
+    "Sci-fi",
+    "Adventure"
+   ],
+   "network": null,
+   "creditLabel": "Directed by",
+   "credit": "Joss Whedon",
+   "cast": [
+    "Robert Downey Jr.",
+    "Chris Hemsworth",
+    "Mark Ruffalo"
+   ],
+   "overview": "Tony’s peacekeeping program goes wrong and creates a villain bent on extinction.",
+   "palette": [
+    "FF5A4A3A",
+    "FF0D0D12"
+   ],
+   "similar": [],
+   "note": null,
+   "runtime": 141,
+   "seasons": []
+  },
+  {
+   "id": "movie:102899",
+   "kind": "movie",
+   "anime": false,
+   "name": "Ant-Man",
+   "shortName": null,
+   "year": "2015",
+   "rating": "PG-13",
+   "genres": [
+    "Action",
+    "Sci-fi",
+    "Adventure"
+   ],
+   "network": null,
+   "creditLabel": "Directed by",
+   "credit": "Peyton Reed",
+   "cast": [
+    "Paul Rudd",
+    "Michael Douglas",
+    "Evangeline Lilly"
+   ],
+   "overview": "Former thief Scott Lang takes on a shrinking suit to pull off a heist.",
+   "palette": [
+    "FF8A2E2E",
+    "FF0D0D12"
+   ],
+   "similar": [],
+   "note": null,
+   "runtime": 117,
+   "seasons": []
+  },
+  {
+   "id": "movie:271110",
+   "kind": "movie",
+   "anime": false,
+   "name": "Captain America: Civil War",
+   "shortName": null,
+   "year": "2016",
+   "rating": "PG-13",
+   "genres": [
+    "Action",
+    "Sci-fi",
+    "Adventure"
+   ],
+   "network": null,
+   "creditLabel": "Directed by",
+   "credit": "Anthony Russo, Joe Russo",
+   "cast": [
+    "Chris Evans",
+    "Robert Downey Jr.",
+    "Scarlett Johansson"
+   ],
+   "overview": "A government accord splits the Avengers into opposing sides.",
+   "palette": [
+    "FF3A4A6A",
+    "FF0D0D12"
+   ],
+   "similar": [],
+   "note": null,
+   "runtime": 147,
+   "seasons": []
+  },
+  {
+   "id": "movie:284052",
+   "kind": "movie",
+   "anime": false,
+   "name": "Doctor Strange",
+   "shortName": null,
+   "year": "2016",
+   "rating": "PG-13",
+   "genres": [
+    "Action",
+    "Sci-fi",
+    "Adventure"
+   ],
+   "network": null,
+   "creditLabel": "Directed by",
+   "credit": "Scott Derrickson",
+   "cast": [
+    "Benedict Cumberbatch",
+    "Chiwetel Ejiofor",
+    "Rachel McAdams"
+   ],
+   "overview": "A brilliant surgeon loses the use of his hands and discovers the mystic arts.",
+   "palette": [
+    "FF2E6A5A",
+    "FF0D0D12"
+   ],
+   "similar": [],
+   "note": null,
+   "runtime": 115,
+   "seasons": []
+  },
+  {
+   "id": "movie:283995",
+   "kind": "movie",
+   "anime": false,
+   "name": "Guardians of the Galaxy Vol. 2",
+   "shortName": null,
+   "year": "2017",
+   "rating": "PG-13",
+   "genres": [
+    "Action",
+    "Sci-fi",
+    "Adventure"
+   ],
+   "network": null,
+   "creditLabel": "Directed by",
+   "credit": "James Gunn",
+   "cast": [
+    "Chris Pratt",
+    "Zoe Saldaña",
+    "Kurt Russell"
+   ],
+   "overview": "The Guardians uncover the truth about Peter Quill’s father.",
+   "palette": [
+    "FF8A4A7A",
+    "FF0D0D12"
+   ],
+   "similar": [],
+   "note": null,
+   "runtime": 136,
+   "seasons": []
+  },
+  {
+   "id": "movie:315635",
+   "kind": "movie",
+   "anime": false,
+   "name": "Spider-Man: Homecoming",
+   "shortName": null,
+   "year": "2017",
+   "rating": "PG-13",
+   "genres": [
+    "Action",
+    "Sci-fi",
+    "Adventure"
+   ],
+   "network": null,
+   "creditLabel": "Directed by",
+   "credit": "Jon Watts",
+   "cast": [
+    "Tom Holland",
+    "Michael Keaton",
+    "Robert Downey Jr."
+   ],
+   "overview": "Peter Parker balances high school with life as Spider-Man.",
+   "palette": [
+    "FF9A2A2A",
+    "FF0D0D12"
+   ],
+   "similar": [],
+   "note": null,
+   "runtime": 133,
+   "seasons": []
+  },
+  {
+   "id": "movie:284053",
+   "kind": "movie",
+   "anime": false,
+   "name": "Thor: Ragnarok",
+   "shortName": null,
+   "year": "2017",
+   "rating": "PG-13",
+   "genres": [
+    "Action",
+    "Sci-fi",
+    "Adventure"
+   ],
+   "network": null,
+   "creditLabel": "Directed by",
+   "credit": "Taika Waititi",
+   "cast": [
+    "Chris Hemsworth",
+    "Tessa Thompson",
+    "Cate Blanchett"
+   ],
+   "overview": "Imprisoned on a far-off planet, Thor races to stop the destruction of Asgard.",
+   "palette": [
+    "FF6A3A8A",
+    "FF0D0D12"
+   ],
+   "similar": [],
+   "note": null,
+   "runtime": 130,
+   "seasons": []
+  },
+  {
+   "id": "movie:284054",
+   "kind": "movie",
+   "anime": false,
+   "name": "Black Panther",
+   "shortName": null,
+   "year": "2018",
+   "rating": "PG-13",
+   "genres": [
+    "Action",
+    "Sci-fi",
+    "Adventure"
+   ],
+   "network": null,
+   "creditLabel": "Directed by",
+   "credit": "Ryan Coogler",
+   "cast": [
+    "Chadwick Boseman",
+    "Michael B. Jordan",
+    "Lupita Nyong’o"
+   ],
+   "overview": "T’Challa returns home to Wakanda to take the throne and faces a challenger.",
+   "palette": [
+    "FF3A2E5A",
+    "FF0D0D12"
+   ],
+   "similar": [],
+   "note": null,
+   "runtime": 134,
+   "seasons": []
+  },
+  {
+   "id": "movie:299536",
+   "kind": "movie",
+   "anime": false,
+   "name": "Avengers: Infinity War",
+   "shortName": null,
+   "year": "2018",
+   "rating": "PG-13",
+   "genres": [
+    "Action",
+    "Sci-fi",
+    "Adventure"
+   ],
+   "network": null,
+   "creditLabel": "Directed by",
+   "credit": "Anthony Russo, Joe Russo",
+   "cast": [
+    "Robert Downey Jr.",
+    "Chris Hemsworth",
+    "Josh Brolin"
+   ],
+   "overview": "The Avengers and their allies try to stop Thanos from collecting all six Infinity Stones.",
+   "palette": [
+    "FF5A3A6A",
+    "FF0D0D12"
+   ],
+   "similar": [],
+   "note": null,
+   "runtime": 149,
+   "seasons": []
+  },
+  {
+   "id": "movie:363088",
+   "kind": "movie",
+   "anime": false,
+   "name": "Ant-Man and the Wasp",
+   "shortName": null,
+   "year": "2018",
+   "rating": "PG-13",
+   "genres": [
+    "Action",
+    "Sci-fi",
+    "Adventure"
+   ],
+   "network": null,
+   "creditLabel": "Directed by",
+   "credit": "Peyton Reed",
+   "cast": [
+    "Paul Rudd",
+    "Evangeline Lilly",
+    "Michael Peña"
+   ],
+   "overview": "Scott teams up with Hope to rescue her mother from the quantum realm.",
+   "palette": [
+    "FF7A3A2A",
+    "FF0D0D12"
+   ],
+   "similar": [],
+   "note": null,
+   "runtime": 118,
+   "seasons": []
+  },
+  {
+   "id": "movie:299537",
+   "kind": "movie",
+   "anime": false,
+   "name": "Captain Marvel",
+   "shortName": null,
+   "year": "2019",
+   "rating": "PG-13",
+   "genres": [
+    "Action",
+    "Sci-fi",
+    "Adventure"
+   ],
+   "network": null,
+   "creditLabel": "Directed by",
+   "credit": "Anna Boden, Ryan Fleck",
+   "cast": [
+    "Brie Larson",
+    "Samuel L. Jackson",
+    "Jude Law"
+   ],
+   "overview": "In the 1990s, pilot Carol Danvers becomes one of the galaxy’s mightiest heroes.",
+   "palette": [
+    "FF2E3E7A",
+    "FF0D0D12"
+   ],
+   "similar": [],
+   "note": null,
+   "runtime": 124,
+   "seasons": []
+  },
+  {
+   "id": "movie:299534",
+   "kind": "movie",
+   "anime": false,
+   "name": "Avengers: Endgame",
+   "shortName": null,
+   "year": "2019",
+   "rating": "PG-13",
+   "genres": [
+    "Action",
+    "Sci-fi",
+    "Adventure"
+   ],
+   "network": null,
+   "creditLabel": "Directed by",
+   "credit": "Anthony Russo, Joe Russo",
+   "cast": [
+    "Robert Downey Jr.",
+    "Chris Evans",
+    "Mark Ruffalo"
+   ],
+   "overview": "The remaining Avengers come together for one last attempt to undo Thanos’s actions.",
+   "palette": [
+    "FF4A2E5A",
+    "FF0D0D12"
+   ],
+   "similar": [],
+   "note": null,
+   "runtime": 181,
+   "seasons": []
+  },
+  {
+   "id": "movie:429617",
+   "kind": "movie",
+   "anime": false,
+   "name": "Spider-Man: Far From Home",
+   "shortName": null,
+   "year": "2019",
+   "rating": "PG-13",
+   "genres": [
+    "Action",
+    "Sci-fi",
+    "Adventure"
+   ],
+   "network": null,
+   "creditLabel": "Directed by",
+   "credit": "Jon Watts",
+   "cast": [
+    "Tom Holland",
+    "Zendaya",
+    "Jake Gyllenhaal"
+   ],
+   "overview": "Peter’s school trip to Europe is interrupted by creatures from another world.",
+   "palette": [
+    "FF8A2A4A",
+    "FF0D0D12"
+   ],
+   "similar": [],
+   "note": null,
+   "runtime": 129,
+   "seasons": []
+  }
+ ],
+ "franchises": [
+  {
+   "id": "mcu",
+   "name": "Marvel Cinematic Universe",
+   "subtitle": "The Infinity Saga · 23 films",
+   "palette": [
+    "FF8A1E2E",
+    "FF120509"
+   ],
+   "items": [
+    "movie:1726",
+    "movie:1724",
+    "movie:10138",
+    "movie:10195",
+    "movie:1771",
+    "movie:24428",
+    "movie:68721",
+    "movie:76338",
+    "movie:100402",
+    "movie:118340",
+    "movie:99861",
+    "movie:102899",
+    "movie:271110",
+    "movie:284052",
+    "movie:283995",
+    "movie:315635",
+    "movie:284053",
+    "movie:284054",
+    "movie:299536",
+    "movie:363088",
+    "movie:299537",
+    "movie:299534",
+    "movie:429617"
+   ],
+   "storyOrder": [
+    "movie:1771",
+    "movie:299537",
+    "movie:1726",
+    "movie:10138",
+    "movie:1724",
+    "movie:10195",
+    "movie:24428",
+    "movie:76338",
+    "movie:68721",
+    "movie:100402",
+    "movie:118340",
+    "movie:283995",
+    "movie:99861",
+    "movie:102899",
+    "movie:271110",
+    "movie:315635",
+    "movie:284054",
+    "movie:284052",
+    "movie:284053",
+    "movie:363088",
+    "movie:299536",
+    "movie:299534",
+    "movie:429617"
+   ],
+   "phases": [
+    {
+     "name": "Phase One",
+     "from": 1,
+     "to": 6
+    },
+    {
+     "name": "Phase Two",
+     "from": 7,
+     "to": 12
+    },
+    {
+     "name": "Phase Three",
+     "from": 13,
+     "to": 23
+    }
+   ]
+  },
+  {
+   "id": "dune",
+   "name": "Dune",
+   "subtitle": "Denis Villeneuve’s films · 2",
+   "palette": [
+    "FFB07A3A",
+    "FF2E1C0B"
+   ],
+   "items": [
+    "movie:438631",
+    "movie:693134"
+   ],
+   "storyOrder": [
+    "movie:438631",
+    "movie:693134"
+   ],
+   "phases": []
+  },
+  {
+   "id": "breaking-bad",
+   "name": "Breaking Bad universe",
+   "subtitle": "Series and film · 2",
+   "palette": [
+    "FF7A6A1E",
+    "FF1F1A06"
+   ],
+   "items": [
+    "tv:1396",
+    "movie:559969"
+   ],
+   "storyOrder": [
+    "tv:1396",
+    "movie:559969"
+   ],
+   "phases": []
+  },
+  {
+   "id": "cowboy-bebop",
+   "name": "Cowboy Bebop",
+   "subtitle": "Series and film · 2",
+   "palette": [
+    "FFB0402C",
+    "FF2A0E09"
+   ],
+   "items": [
+    "tv:30991",
+    "movie:11299"
+   ],
+   "storyOrder": [
+    "tv:30991",
+    "movie:11299"
+   ],
+   "phases": []
+  }
+ ]
+}
