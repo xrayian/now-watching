@@ -1,0 +1,93 @@
+name: Create signing key
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: signing-key
+  cancel-in-progress: false
+
+jobs:
+  create:
+    name: Create release signing key
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check setup
+        env:
+          EXISTING_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          SETUP_TOKEN: ${{ secrets.SIGNING_SETUP_TOKEN }}
+        run: |
+          if [ -n "$EXISTING_KEYSTORE" ]; then
+            echo "::error::A signing key already exists. Replacing it would stop updates installing over the current app."
+            exit 1
+          fi
+          if [ -z "$SETUP_TOKEN" ]; then
+            echo "::error::Add a SIGNING_SETUP_TOKEN secret with Secrets read and write access to this repository."
+            exit 1
+          fi
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Create key and save secrets
+        env:
+          GH_TOKEN: ${{ secrets.SIGNING_SETUP_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          dir="$RUNNER_TEMP/signing-key"
+          mkdir -p "$dir"
+          cd "$dir"
+          password=$(openssl rand -base64 64 | tr -dc 'A-Za-z0-9' | head -c 32)
+          echo "::add-mask::$password"
+          alias=upload
+          keytool -genkeypair \
+            -keystore upload-keystore.jks -storetype PKCS12 \
+            -alias "$alias" -keyalg RSA -keysize 4096 -validity 10000 \
+            -storepass "$password" -keypass "$password" \
+            -dname "CN=My Watch History"
+          fingerprints=$(keytool -list -v -keystore upload-keystore.jks -storepass "$password" -alias "$alias" | grep -E '^\s*SHA(1|256):' | sed -E 's/^\s+//')
+          base64 -w0 upload-keystore.jks | gh secret set ANDROID_KEYSTORE_BASE64 --repo "$GITHUB_REPOSITORY"
+          printf '%s' "$password" | gh secret set ANDROID_KEYSTORE_PASSWORD --repo "$GITHUB_REPOSITORY"
+          printf '%s' "$password" | gh secret set ANDROID_KEY_PASSWORD --repo "$GITHUB_REPOSITORY"
+          printf '%s' "$alias" | gh secret set ANDROID_KEY_ALIAS --repo "$GITHUB_REPOSITORY"
+          {
+            echo "My Watch History release signing key"
+            echo
+            echo "File: upload-keystore.jks"
+            echo "Key alias: $alias"
+            echo "Keystore password: $password"
+            echo "Key password: $password"
+            echo
+            echo "$fingerprints"
+          } > signing-key-details.txt
+          {
+            echo "## Signing key created"
+            echo
+            echo "The four ANDROID_ secrets are saved. Download the backup below, keep it safe, then delete it here."
+            echo
+            echo "Add these fingerprints to the Android app in Firebase:"
+            echo
+            echo '```'
+            echo "$fingerprints"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: signing-key-backup
+          path: |
+            ${{ runner.temp }}/signing-key/upload-keystore.jks
+            ${{ runner.temp }}/signing-key/signing-key-details.txt
+          retention-days: 1
+          if-no-files-found: error
+
+      - name: Clean up
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/signing-key"
