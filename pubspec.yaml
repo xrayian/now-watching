@@ -1,7 +1,7 @@
 name: my_watch_history
 description: Track every show, season, episode and film you watch, and get picks that know your history.
 publish_to: none
-version: 0.1.0+1
+version: 0.1.1+1
 
 environment:
   sdk: ^3.13.0
