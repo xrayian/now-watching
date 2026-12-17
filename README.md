@@ -34,6 +34,7 @@ lib/
   app/        app shell, router, theme, system UI, licences, environment
   domain/     immutable models and pure logic (progress, recommendations)
   data/       services (Firebase, TMDB, assets) and repositories
+  state/      providers and notifiers shared across screens
   features/   one folder per screen: view widgets and their Riverpod notifiers
   widgets/    shared presentational widgets
 ```

@@ -50,8 +50,7 @@ final knownTitlesProvider = FutureProvider<Map<String, MediaTitle>>((
   ]);
   return {
     ...bundled.titles,
-    for (final t in fetched)
-      if (t != null) t.id: t,
+    for (final t in fetched.nonNulls) t.id: t,
   };
 });
 
