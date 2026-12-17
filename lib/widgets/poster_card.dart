@@ -67,7 +67,7 @@ class WatchedBadge extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: Palette.accent,
         shape: BoxShape.circle,
         boxShadow: [BoxShadow(color: Color(0x66000000), blurRadius: 6)],

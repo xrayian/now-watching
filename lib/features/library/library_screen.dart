@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -535,6 +536,7 @@ class _SettingsSheet extends ConsumerWidget {
                 showAvatarPicker(nav.context, ref);
               },
             ),
+            const _AccentPicker(),
             SwitchListTile(
               secondary: const Icon(LucideIcons.eyeOff, size: 22),
               title: const Text('Hide spoilers'),
@@ -575,6 +577,86 @@ class _SettingsSheet extends ConsumerWidget {
             const SizedBox(height: 8),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _AccentPicker extends ConsumerWidget {
+  const _AccentPicker();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final current = ref.watch(settingsProvider.select((s) => s.accent));
+    final active = AccentScheme.byId(current).id;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(LucideIcons.palette, size: 22),
+              const SizedBox(width: 16),
+              Text('Accent colour', style: Theme.of(context).textTheme.titleSmall),
+              const Spacer(),
+              Text(
+                AccentScheme.byId(current).name,
+                style: const TextStyle(fontSize: 13, color: Palette.textSecondary),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final scheme in AccentScheme.all)
+                  Semantics(
+                    button: true,
+                    selected: scheme.id == active,
+                    label: scheme.name,
+                    excludeSemantics: true,
+                    child: Pressable(
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        ref.read(settingsProvider.notifier).setAccent(scheme.id);
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 10),
+                        child: AnimatedContainer(
+                          duration: Motion.of(context, Motion.short),
+                          width: 44,
+                          height: 44,
+                          padding: const EdgeInsets.all(3),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: scheme.id == active ? Palette.text : Colors.transparent,
+                              width: 2,
+                            ),
+                          ),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: LinearGradient(
+                                colors: [scheme.soft, scheme.accent, scheme.deep],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
+                            ),
+                            child: scheme.id == active
+                                ? Icon(LucideIcons.check, size: 18, color: scheme.ink)
+                                : null,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

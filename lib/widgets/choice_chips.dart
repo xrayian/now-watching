@@ -235,7 +235,7 @@ class SegmentTabs<T> extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: Palette.accent,
                     borderRadius: BorderRadius.circular(20),
-                    boxShadow: const [
+                    boxShadow: [
                       BoxShadow(color: Palette.accentGlow, blurRadius: 12, offset: Offset(0, 2)),
                     ],
                   ),

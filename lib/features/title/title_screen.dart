@@ -231,7 +231,7 @@ class _TitleBody extends ConsumerWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(LucideIcons.info, size: 18, color: Palette.accentSoft),
+                      Icon(LucideIcons.info, size: 18, color: Palette.accentSoft),
                       const SizedBox(width: 10),
                       Expanded(child: Text(note, style: text.bodySmall)),
                     ],
@@ -417,7 +417,7 @@ class _PrimaryActions extends ConsumerWidget {
                         library.setMovieWatched(title, false);
                         showUndoable(context, ref, 'Unmarked ${title.label}');
                       },
-                      icon: const Icon(LucideIcons.circleCheck, color: Palette.accent),
+                      icon: Icon(LucideIcons.circleCheck, color: Palette.accent),
                       label: const Text('Watched'),
                     )
                   : FilledButton.icon(
@@ -485,7 +485,7 @@ class _PrimaryActions extends ConsumerWidget {
                 children: [
                   Text(
                     started ? 'UP NEXT' : 'START WITH',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 1.2,
@@ -728,11 +728,11 @@ class _EpisodeRow extends ConsumerWidget {
                                   key: const ValueKey(true),
                                   width: 32,
                                   height: 32,
-                                  decoration: const BoxDecoration(
+                                  decoration: BoxDecoration(
                                     color: Palette.accent,
                                     shape: BoxShape.circle,
                                   ),
-                                  child: const Icon(LucideIcons.check, size: 18, color: Palette.accentInk),
+                                  child: Icon(LucideIcons.check, size: 18, color: Palette.accentInk),
                                 )
                               : Container(
                                   key: const ValueKey(false),
@@ -972,7 +972,7 @@ class _SeasonButton extends StatelessWidget {
             ),
             if (enabled) ...[
               const SizedBox(width: 4),
-              const Icon(LucideIcons.chevronDown, size: 18, color: Palette.accent),
+              Icon(LucideIcons.chevronDown, size: 18, color: Palette.accent),
             ],
           ],
         ),
@@ -1035,7 +1035,7 @@ class _SeasonTile extends StatelessWidget {
                 ],
               ),
             ),
-            if (selected) const Icon(LucideIcons.check, size: 20, color: Palette.accent),
+            if (selected) Icon(LucideIcons.check, size: 20, color: Palette.accent),
           ],
         ),
       ),

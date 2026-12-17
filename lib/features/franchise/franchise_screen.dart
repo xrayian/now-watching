@@ -132,7 +132,7 @@ class _FranchiseBody extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'FRANCHISE',
                         style: TextStyle(
                           fontSize: 12,
@@ -254,8 +254,8 @@ class _RowToggle extends ConsumerWidget {
                       key: const ValueKey(true),
                       width: 32,
                       height: 32,
-                      decoration: const BoxDecoration(color: Palette.accent, shape: BoxShape.circle),
-                      child: const Icon(LucideIcons.check, size: 18, color: Palette.accentInk),
+                      decoration: BoxDecoration(color: Palette.accent, shape: BoxShape.circle),
+                      child: Icon(LucideIcons.check, size: 18, color: Palette.accentInk),
                     )
                   : Container(
                       key: const ValueKey(false),

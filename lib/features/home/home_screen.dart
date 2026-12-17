@@ -465,7 +465,7 @@ class _Hero extends ConsumerWidget {
                           textAlign: TextAlign.center,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: Palette.accentSoft,
                             fontSize: 12,
                             fontWeight: FontWeight.w700,

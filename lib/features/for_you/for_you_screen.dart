@@ -118,7 +118,7 @@ class PickCard extends ConsumerWidget {
               child: Text('How much of ${title.label}?', style: AppTheme.display(22)),
             ),
             ListTile(
-              leading: const Icon(LucideIcons.circleCheck, size: 22, color: Palette.accent),
+              leading: Icon(LucideIcons.circleCheck, size: 22, color: Palette.accent),
               title: const Text('All of it'),
               subtitle: Text('Marks every episode of ${title.label}'),
               onTap: () => Navigator.pop(context, true),
@@ -197,14 +197,14 @@ class PickCard extends ConsumerWidget {
         const SizedBox(height: 10),
         Row(
           children: [
-            const Icon(LucideIcons.sparkles, size: 16, color: Palette.accent),
+            Icon(LucideIcons.sparkles, size: 16, color: Palette.accent),
             const SizedBox(width: 6),
             Expanded(
               child: Text(
                 pick.reason,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Palette.accentSoft),
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Palette.accentSoft),
               ),
             ),
           ],

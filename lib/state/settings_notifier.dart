@@ -42,6 +42,8 @@ class SettingsNotifier extends Notifier<UserSettings> {
 
   void clearDismissed() => _save(state.copyWith(dismissed: const {}));
 
+  void setAccent(String accent) => _save(state.copyWith(accent: accent));
+
   void setAvatar(String avatar) => _save(state.copyWith(avatar: avatar));
 
   void setSyncRule(SyncRule rule) => _save(state.copyWith(syncRule: rule));

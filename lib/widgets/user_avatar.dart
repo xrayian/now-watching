@@ -45,7 +45,7 @@ class UserAvatar extends ConsumerWidget {
       height: size,
       padding: ring ? EdgeInsets.all(size > 40 ? 2.5 : 1.5) : null,
       decoration: ring
-          ? const BoxDecoration(
+          ? BoxDecoration(
               shape: BoxShape.circle,
               gradient: LinearGradient(
                 colors: [Palette.accentSoft, Palette.accentDeep],
@@ -95,7 +95,7 @@ class _Initial extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       alignment: Alignment.center,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [Palette.accent, Palette.accentDeep],
           begin: Alignment.topLeft,
@@ -251,7 +251,7 @@ class _Choice extends StatelessWidget {
                           shape: BoxShape.circle,
                           border: Border.all(color: Palette.surface, width: 2),
                         ),
-                        child: const Icon(LucideIcons.check, size: 13, color: Palette.accentInk),
+                        child: Icon(LucideIcons.check, size: 13, color: Palette.accentInk),
                       ),
                     ),
                 ],

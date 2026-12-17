@@ -9,6 +9,7 @@ class UserSettings {
     this.recentSearches = const [],
     this.syncRule = SyncRule.furthest,
     this.avatar = '',
+    this.accent = '',
     this.loaded = false,
   });
 
@@ -27,6 +28,7 @@ class UserSettings {
         orElse: () => SyncRule.furthest,
       ),
       avatar: (json['avatar'] as String?) ?? '',
+      accent: (json['accent'] as String?) ?? '',
       loaded: true,
     );
   }
@@ -38,6 +40,7 @@ class UserSettings {
   final List<String> recentSearches;
   final SyncRule syncRule;
   final String avatar;
+  final String accent;
   final bool loaded;
 
   UserSettings copyWith({
@@ -48,6 +51,7 @@ class UserSettings {
     List<String>? recentSearches,
     SyncRule? syncRule,
     String? avatar,
+    String? accent,
   }) => UserSettings(
     hideSpoilers: hideSpoilers ?? this.hideSpoilers,
     newEpisodeAlerts: newEpisodeAlerts ?? this.newEpisodeAlerts,
@@ -56,6 +60,7 @@ class UserSettings {
     recentSearches: recentSearches ?? this.recentSearches,
     syncRule: syncRule ?? this.syncRule,
     avatar: avatar ?? this.avatar,
+    accent: accent ?? this.accent,
     loaded: true,
   );
 
@@ -67,5 +72,6 @@ class UserSettings {
     'recentSearches': recentSearches,
     'syncRule': syncRule.name,
     'avatar': avatar,
+    'accent': accent,
   };
 }
