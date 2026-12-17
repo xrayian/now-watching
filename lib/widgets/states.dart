@@ -28,14 +28,21 @@ class MessageState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 40, color: Palette.textMuted),
-          const SizedBox(height: 16),
-          Text(title, textAlign: TextAlign.center, style: text.titleLarge),
-          const SizedBox(height: 8),
+          Icon(icon, size: 44, color: Palette.textMuted),
+          const SizedBox(height: 12),
+          Text(title, textAlign: TextAlign.center, style: text.titleMedium),
+          const SizedBox(height: 12),
           Text(body, textAlign: TextAlign.center, style: text.bodyMedium),
           if (actionLabel != null && onAction != null) ...[
-            const SizedBox(height: 20),
-            OutlinedButton(onPressed: onAction, child: Text(actionLabel!)),
+            const SizedBox(height: 12),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(0, 44),
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+              ),
+              onPressed: onAction,
+              child: Text(actionLabel!),
+            ),
           ],
         ],
       ),
@@ -60,21 +67,86 @@ class ErrorState extends StatelessWidget {
   }
 }
 
-class LoadingBox extends StatelessWidget {
-  const LoadingBox({this.width, this.height, this.radius = 4, super.key});
+class LoadingBox extends StatefulWidget {
+  const LoadingBox({this.width, this.height, this.radius = 6, super.key});
 
   final double? width;
   final double? height;
   final double radius;
 
   @override
+  State<LoadingBox> createState() => _LoadingBoxState();
+}
+
+class _LoadingBoxState extends State<LoadingBox> with SingleTickerProviderStateMixin {
+  late final AnimationController _shine = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1200),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _shine.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Container(
-      width: width,
-      height: height,
-      decoration: BoxDecoration(
-        color: Palette.surface,
-        borderRadius: BorderRadius.circular(radius),
+    final still = MediaQuery.disableAnimationsOf(context);
+    return AnimatedBuilder(
+      animation: _shine,
+      builder: (_, _) {
+        final t = still ? 0.5 : _shine.value;
+        return Container(
+          width: widget.width,
+          height: widget.height,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(widget.radius),
+            gradient: LinearGradient(
+              begin: Alignment(-1 + t * 3 - 1, 0),
+              end: Alignment(t * 3 - 1, 0),
+              colors: const [Palette.surface, Palette.surfaceRaised, Palette.surface],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class DelayedLoader extends StatefulWidget {
+  const DelayedLoader({super.key});
+
+  @override
+  State<DelayedLoader> createState() => _DelayedLoaderState();
+}
+
+class _DelayedLoaderState extends State<DelayedLoader> {
+  bool _show = false;
+  late final Future<void> _wait = Future<void>.delayed(
+    const Duration(milliseconds: 300),
+    () {
+      if (mounted) setState(() => _show = true);
+    },
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _wait.ignore();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedOpacity(
+      opacity: _show ? 1 : 0,
+      duration: const Duration(milliseconds: 200),
+      child: const Center(
+        child: SizedBox(
+          width: 28,
+          height: 28,
+          child: CircularProgressIndicator(strokeWidth: 2.5),
+        ),
       ),
     );
   }
@@ -96,10 +168,8 @@ class AsyncView<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return switch (value) {
-      AsyncData(:final value) => builder(value),
-      AsyncError() => Center(child: ErrorState(onRetry: onRetry)),
-      _ => loading ?? const Center(child: CircularProgressIndicator()),
-    };
+    if (value.hasValue) return builder(value.requireValue);
+    if (value.hasError) return Center(child: ErrorState(onRetry: onRetry));
+    return loading ?? const DelayedLoader();
   }
 }

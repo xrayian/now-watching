@@ -1,7 +1,7 @@
 name: my_watch_history
 description: Track every show, season, episode and film you watch, and get picks that know your history.
 publish_to: none
-version: 0.1.1+1
+version: 0.2.0+2
 
 environment:
   sdk: ^3.13.0
@@ -22,6 +22,7 @@ dependencies:
   http: ^1.6.0
   lucide_icons_flutter: ^4.0.0
   material_ui: ^1.14.0
+  path_provider: ^2.1.6
   shared_preferences: ^2.5.0
 
 dev_dependencies:

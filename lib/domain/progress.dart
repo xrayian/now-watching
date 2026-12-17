@@ -31,21 +31,60 @@ extension TitleProgressMath on MediaTitle {
   bool isStarted(TitleProgress? p) {
     if (p == null) return false;
     if (isMovie) return p.movieWatched || p.resume != null;
-    return p.episodes.isNotEmpty;
+    return p.episodes.isNotEmpty || p.resume != null;
   }
 
   bool isInProgress(TitleProgress? p) =>
       isStarted(p) && !isWatched(p) && !(p?.dropped ?? false);
 
+  List<EpisodeRef> get allEpisodes => [
+    for (final s in seasons)
+      for (final e in s.episodes) EpisodeRef(s, e),
+  ];
+
+  List<EpisodeRef> episodesBefore(int season, int episode) => [
+    for (final r in allEpisodes)
+      if (r.season.number < season ||
+          (r.season.number == season && r.episode.number < episode))
+        r,
+  ];
+
   EpisodeRef? nextEpisode(TitleProgress? p) {
-    for (final s in seasons) {
-      for (final e in s.episodes) {
-        if (p == null || !p.hasEpisode(s.number, e.number)) {
-          return EpisodeRef(s, e);
+    final all = allEpisodes;
+    if (all.isEmpty) return null;
+    if (p == null) return all.first;
+    var last = -1;
+    for (var i = 0; i < all.length; i++) {
+      if (p.hasEpisode(all[i].season.number, all[i].episode.number)) last = i;
+    }
+    final r = p.resume;
+    if (r != null && r.season != null && r.episode != null) {
+      for (var i = 0; i < all.length; i++) {
+        if (r.isAt(all[i].season.number, all[i].episode.number) &&
+            !p.hasEpisode(all[i].season.number, all[i].episode.number) &&
+            i > last) {
+          return all[i];
         }
       }
     }
+    for (var i = last + 1; i < all.length; i++) {
+      if (!p.hasEpisode(all[i].season.number, all[i].episode.number)) {
+        return all[i];
+      }
+    }
     return null;
+  }
+
+  int skippedCount(TitleProgress? p) {
+    if (p == null) return 0;
+    final next = nextEpisode(p);
+    final all = allEpisodes;
+    var count = 0;
+    for (final r in all) {
+      if (next != null && identical(r.episode, next.episode)) break;
+      if (!p.hasEpisode(r.season.number, r.episode.number)) count++;
+    }
+    return count;
   }
 
   EpisodeRef? episodeAt(int season, int episode) {
@@ -90,14 +129,14 @@ extension TitleProgressMath on MediaTitle {
       if (r == null || total == 0) return 0;
       return (r.seconds / total).clamp(0, 1).toDouble();
     }
-    final next = nextEpisode(p);
-    if (next == null) return 1;
-    final r = p?.resume;
-    if (r != null && r.isAt(next.season.number, next.episode.number)) {
-      final total = next.episode.runtime * 60;
-      if (total > 0) return (r.seconds / total).clamp(0, 1).toDouble();
-    }
-    return 0.04;
+    final count = episodeCount;
+    if (count == 0) return 0;
+    return (watchedCount(p) / count).clamp(0, 1).toDouble();
+  }
+
+  String leftLine(TitleProgress? p) {
+    final left = episodeCount - watchedCount(p);
+    return left == 1 ? '1 episode left' : '$left episodes left';
   }
 
   String progressLine(TitleProgress? p) {

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -14,6 +15,7 @@ import '../../state/settings_notifier.dart';
 import '../../widgets/back_button.dart';
 import '../../widgets/choice_chips.dart';
 import '../../widgets/feedback.dart';
+import '../../widgets/motion.dart';
 import '../../widgets/poster_art.dart';
 import '../../widgets/poster_card.dart';
 import '../../widgets/progress_line.dart';
@@ -92,43 +94,72 @@ class _TitleBody extends ConsumerWidget {
 
     return CustomScrollView(
       slivers: [
-        SliverToBoxAdapter(
-          child: Stack(
-            children: [
-              AspectRatio(
-                aspectRatio: 16 / 11,
-                child: PosterArt(title: title, useBackdrop: true, showName: false, radius: 0),
-              ),
-              const Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Color(0x99000000), Color(0x00000000), Palette.black],
-                      stops: [0, 0.35, 1],
+        SliverAppBar(
+          pinned: true,
+          expandedHeight: 232,
+          toolbarHeight: 56,
+          automaticallyImplyLeading: false,
+          backgroundColor: Palette.black,
+          surfaceTintColor: Colors.transparent,
+          leading: const _HeaderButton(child: AppBackButton()),
+          flexibleSpace: LayoutBuilder(
+            builder: (context, box) {
+              final min = top + 56;
+              final t = ((box.maxHeight - min) / (232 + top - min)).clamp(0.0, 1.0);
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  Opacity(
+                    opacity: t,
+                    child: PosterArt(title: title, useBackdrop: true, showName: false, radius: 0),
+                  ),
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0x99000000), Color(0x00000000), Palette.black],
+                        stops: [0, 0.4, 1],
+                      ),
                     ),
                   ),
-                ),
-              ),
-              Positioned(top: top + 4, left: 4, child: const AppBackButton()),
-            ],
+                  Positioned(
+                    left: 60,
+                    right: 16,
+                    top: top,
+                    height: 56,
+                    child: Opacity(
+                      opacity: ((0.35 - t) / 0.35).clamp(0.0, 1.0),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          title.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTheme.display(18),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         ),
         SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           sliver: SliverList.list(
             children: [
-              Text(title.name, style: AppTheme.display(28)),
+              Text(title.name, style: AppTheme.display(28, spacing: -0.28)),
               const SizedBox(height: 8),
               Text(
                 [title.year, ?title.rating, title.kindLabel, title.lengthLabel].join(' · '),
-                style: text.bodySmall?.copyWith(color: Palette.textSecondary),
+                style: const TextStyle(fontSize: 13, color: Palette.textSoft),
               ),
               const SizedBox(height: 16),
               _PrimaryActions(title: title, progress: p),
               const SizedBox(height: 16),
-              Text(title.overview, style: text.bodyMedium?.copyWith(color: Palette.textSoft, height: 1.45)),
+              _Overview(text: title.overview),
               if (title.credit case final credit?) ...[
                 const SizedBox(height: 10),
                 Text(
@@ -144,13 +175,50 @@ class _TitleBody extends ConsumerWidget {
               const SizedBox(height: 8),
               _SecondaryActions(title: title, progress: p),
               if (franchise != null)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(LucideIcons.layers),
-                  title: Text('Part of ${franchise.name}'),
-                  subtitle: Text('${franchise.items.length} titles'),
-                  trailing: const Icon(LucideIcons.chevronRight, size: 20),
+                Pressable(
+                  scale: 0.98,
                   onTap: () => context.push('/franchise/${franchise.id}'),
+                  child: Container(
+                    margin: const EdgeInsets.only(top: 8),
+                    height: 64,
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        GradientArt(colors: franchise.palette),
+                        const ColoredBox(color: Color(0x66000000)),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          child: Row(
+                            children: [
+                              const Icon(LucideIcons.layers, size: 20),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Part of ${franchise.name}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: text.titleSmall,
+                                    ),
+                                    Text(
+                                      '${franchise.items.length} titles',
+                                      style: const TextStyle(fontSize: 12, color: Palette.textSoft),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const Icon(LucideIcons.chevronRight, size: 20),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               if (title.note case final note?)
                 Container(
@@ -176,6 +244,9 @@ class _TitleBody extends ConsumerWidget {
           child: Padding(
             padding: const EdgeInsets.only(top: 12),
             child: UnderlineTabs<TitleTab>(
+              top: true,
+              thickness: 4,
+              fontSize: 15,
               options: tabs,
               selected: tab,
               onSelected: ref.read(titleViewProvider(title.id).notifier).selectTab,
@@ -187,7 +258,7 @@ class _TitleBody extends ConsumerWidget {
           TitleTab.similar => [_SimilarGrid(id: title.id)],
           TitleTab.details => [SliverToBoxAdapter(child: _Details(title: title))],
         },
-        SliverToBoxAdapter(child: SizedBox(height: 24 + MediaQuery.paddingOf(context).bottom)),
+        SliverToBoxAdapter(child: SizedBox(height: 32 + MediaQuery.paddingOf(context).bottom)),
       ],
     );
   }
@@ -256,10 +327,15 @@ class _TitleBody extends ConsumerWidget {
       ),
       SliverList.builder(
         itemCount: season.episodes.length,
-        itemBuilder: (_, i) => _EpisodeRow(
-          title: title,
-          ep: EpisodeRef(season, season.episodes[i]),
-          progress: p,
+        itemBuilder: (_, i) => FadeSlideIn(
+          key: ValueKey('${season.number}:${season.episodes[i].number}'),
+          delay: Duration(milliseconds: 25 * i.clamp(0, 8)),
+          offset: 8,
+          child: _EpisodeRow(
+            title: title,
+            ep: EpisodeRef(season, season.episodes[i]),
+            progress: p,
+          ),
         ),
       ),
     ];
@@ -269,6 +345,7 @@ class _TitleBody extends ConsumerWidget {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
+      backgroundColor: Palette.surface,
       builder: (sheet) => SafeArea(
         child: ListView(
           shrinkWrap: true,
@@ -310,35 +387,46 @@ class _PrimaryActions extends ConsumerWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (watched)
-            OutlinedButton.icon(
-              onPressed: () {
-                library.setMovieWatched(title, false);
-                showUndoable(context, ref, 'Unmarked ${title.label}');
-              },
-              icon: const Icon(LucideIcons.checkCheck, size: 18, color: Palette.success),
-              label: const Text('Watched · tap to undo'),
-            )
-          else
-            FilledButton.icon(
-              onPressed: () {
-                library.setMovieWatched(title, true);
-                showUndoable(context, ref, 'Marked ${title.label} as watched');
-              },
-              icon: const Icon(LucideIcons.check, size: 18),
-              label: const Text('Mark as watched'),
+          if (!watched && r != null) ...[
+            ProgressLine(value: title.progressFraction(p)),
+            const SizedBox(height: 6),
+            Text(
+              'Stopped at ${formatClock(r.seconds)} of ${formatRuntime(title.runtime ?? 0)}',
+              style: text.bodySmall,
             ),
+            const SizedBox(height: 12),
+          ],
+          SizedBox(
+            height: 46,
+            child: FadeThrough(
+              child: watched
+                  ? OutlinedButton.icon(
+                      key: const ValueKey(true),
+                      onPressed: () {
+                        library.setMovieWatched(title, false);
+                        showUndoable(context, ref, 'Unmarked ${title.label}');
+                      },
+                      icon: const Icon(LucideIcons.circleCheck, color: Palette.accent),
+                      label: const Text('Watched'),
+                    )
+                  : FilledButton.icon(
+                      key: const ValueKey(false),
+                      onPressed: () => markNextStep(context, ref, title),
+                      icon: const Icon(LucideIcons.circleCheck),
+                      label: const Text('Mark as watched'),
+                    ),
+            ),
+          ),
           if (!watched) ...[
-            const SizedBox(height: 10),
-            OutlinedButton.icon(
-              onPressed: () => showMovieResumeSheet(context, title),
-              icon: const Icon(LucideIcons.timer, size: 18),
-              label: Text(r == null ? 'Stopped partway' : 'Stopped at ${formatClock(r.seconds)}'),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 46,
+              child: OutlinedButton.icon(
+                onPressed: () => showMovieResumeSheet(context, title),
+                icon: const Icon(LucideIcons.timer),
+                label: Text(r == null ? 'Stopped partway' : 'Change where I stopped'),
+              ),
             ),
-            if (r != null) ...[
-              const SizedBox(height: 10),
-              ProgressLine(value: title.progressFraction(p)),
-            ],
           ],
         ],
       );
@@ -360,28 +448,63 @@ class _PrimaryActions extends ConsumerWidget {
         ],
       );
     }
+    final started = title.isStarted(p);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FilledButton.icon(
-          onPressed: () => markEpisode(context, ref, title, next),
-          icon: const Icon(LucideIcons.check, size: 18),
-          label: Text('Mark ${next.code} watched'),
-        ),
-        const SizedBox(height: 10),
-        OutlinedButton(
-          onPressed: () => showEpisodeSheet(context, title, next),
-          child: Text('Up next: ${next.code} · ${next.episode.title}', maxLines: 1, overflow: TextOverflow.ellipsis),
-        ),
-        if (title.isStarted(p)) ...[
-          const SizedBox(height: 12),
-          ProgressLine(value: title.watchedCount(p) / title.episodeCount),
+        if (started) ...[
+          ProgressLine(value: title.progressFraction(p)),
           const SizedBox(height: 6),
           Text(
-            'Watching · ${title.watchedCount(p)} of ${title.episodeCount} episodes',
-            style: text.bodySmall?.copyWith(color: Palette.textMuted),
+            '${title.watchedCount(p)} of ${title.episodeCount} episodes · ${title.leftLine(p)}',
+            style: text.bodySmall,
           ),
-        ] else ...[
+          const SizedBox(height: 12),
+        ],
+        Semantics(
+          button: true,
+          label: 'Up next, ${next.code}, ${next.episode.title}',
+          excludeSemantics: true,
+          child: Pressable(
+            scale: 0.98,
+            onTap: () => showEpisodeSheet(context, title, next),
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Row(
+                children: [
+                  Text(
+                    started ? 'UP NEXT' : 'START WITH',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.2,
+                      color: Palette.accentSoft,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      '${next.code} · ${next.episode.title}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.titleSmall,
+                    ),
+                  ),
+                  const Icon(LucideIcons.info, size: 18, color: Palette.textMuted),
+                ],
+              ),
+            ),
+          ),
+        ),
+        SizedBox(
+          height: 46,
+          child: FilledButton.icon(
+            onPressed: () => markEpisode(context, ref, title, next),
+            icon: const Icon(LucideIcons.circleCheck),
+            label: Text('Mark ${next.code} watched'),
+          ),
+        ),
+        if (!started) ...[
           const SizedBox(height: 4),
           TextButton(
             onPressed: () {
@@ -412,13 +535,10 @@ class _SecondaryActions extends ConsumerWidget {
     return Row(
       children: [
         _IconAction(
-          icon: saved ? LucideIcons.bookmarkCheck : LucideIcons.bookmark,
-          label: 'My list',
+          icon: saved ? LucideIcons.bookmarkCheck : LucideIcons.bookmarkPlus,
+          label: 'Planned',
           active: saved,
-          onTap: () {
-            final now = library.toggleSaved(title.id);
-            showNote(context, now ? 'Saved to My list' : 'Removed from My list');
-          },
+          onTap: () => togglePlanned(context, ref, title),
         ),
         _IconAction(
           icon: rating < 0 ? LucideIcons.thumbsDown : LucideIcons.thumbsUp,
@@ -428,7 +548,10 @@ class _SecondaryActions extends ConsumerWidget {
             _ => 'Rate',
           },
           active: rating != 0,
-          onTap: () => library.cycleRating(title.id),
+          onTap: () {
+            HapticFeedback.selectionClick();
+            library.cycleRating(title.id);
+          },
         ),
         if (title.isSeries)
           _IconAction(
@@ -467,16 +590,20 @@ class _IconAction extends StatelessWidget {
         selected: active,
         label: label,
         excludeSemantics: true,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(8),
+        child: Pressable(
+          scale: 0.9,
           onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
+          child: SizedBox(
+            height: 60,
             child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, size: 22, color: color),
+                PopSwitcher(child: Icon(icon, key: ValueKey((icon, active)), size: 24, color: color)),
                 const SizedBox(height: 4),
-                Text(label, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color)),
+                Text(
+                  label,
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color),
+                ),
               ],
             ),
           ),
@@ -504,56 +631,129 @@ class _EpisodeRow extends ConsumerWidget {
     final reached = watched || (next != null && next.season.number == s && next.episode.number == e);
     final r = p?.resume;
     final text = Theme.of(context).textTheme;
+    final hidden = hideSpoilers && !reached;
+    final resumeHere = r != null && r.isAt(s, e);
     return InkWell(
       onTap: () => showEpisodeSheet(context, title, ep),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 10, 4, 10),
-        child: Row(
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(
-              width: 28,
-              child: Text('$e', style: text.titleMedium?.copyWith(color: Palette.textMuted)),
-            ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(ep.episode.title, style: text.titleSmall),
-                  const SizedBox(height: 2),
-                  Text(
-                    r != null && r.isAt(s, e)
-                        ? 'Stopped at ${formatClock(r.seconds)} · ${formatRuntime(ep.episode.runtime)}'
-                        : formatRuntime(ep.episode.runtime),
-                    style: text.bodySmall?.copyWith(color: Palette.textMuted),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    hideSpoilers && !reached ? 'Synopsis hidden until you get here' : ep.episode.overview,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: text.bodySmall?.copyWith(
-                      color: Palette.textSecondary,
-                      fontStyle: hideSpoilers && !reached ? FontStyle.italic : null,
+            Row(
+              children: [
+                SizedBox(
+                  width: 124,
+                  height: 70,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        if (ep.episode.still case final still? when !hidden)
+                          NetImage(url: still)
+                        else
+                          GradientArt(colors: title.palette),
+                        const ColoredBox(color: Color(0x33000000)),
+                        Center(
+                          child: Text('$e', style: AppTheme.display(26).copyWith(color: const Color(0xE6FFFFFF))),
+                        ),
+                        if (resumeHere || watched)
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            child: ProgressLine(
+                              value: watched
+                                  ? 1
+                                  : ep.episode.runtime == 0
+                                      ? 0
+                                      : (r?.seconds ?? 0) / (ep.episode.runtime * 60),
+                              height: 4,
+                              radius: 0,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        ep.episode.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.titleSmall,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        resumeHere
+                            ? 'Stopped at ${formatClock(r.seconds)} · ${formatRuntime(ep.episode.runtime)}'
+                            : formatRuntime(ep.episode.runtime),
+                        style: text.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(
+                  width: 48,
+                  height: 48,
+                  child: Tooltip(
+                    message: watched ? 'Unmark ${ep.code}' : 'Mark ${ep.code} watched',
+                    child: Pressable(
+                      scale: 0.85,
+                      onTap: () {
+                        if (watched) {
+                          ref.read(libraryProvider.notifier).setEpisodes(title, s, [e], false);
+                          showUndoable(context, ref, 'Unmarked ${ep.code}');
+                        } else {
+                          markEpisode(context, ref, title, ep);
+                        }
+                      },
+                      child: Center(
+                        child: PopSwitcher(
+                          child: watched
+                              ? Container(
+                                  key: const ValueKey(true),
+                                  width: 32,
+                                  height: 32,
+                                  decoration: const BoxDecoration(
+                                    color: Palette.accent,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(LucideIcons.check, size: 18, color: Palette.accentInk),
+                                )
+                              : Container(
+                                  key: const ValueKey(false),
+                                  width: 32,
+                                  height: 32,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    border: Border.all(color: Palette.outlineStrong, width: 2),
+                                  ),
+                                ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
-            IconButton(
-              tooltip: watched ? 'Unmark ${ep.code}' : 'Mark ${ep.code} watched',
-              icon: Icon(
-                watched ? LucideIcons.circleCheck : LucideIcons.plus,
-                color: watched ? Palette.accent : Palette.text,
+            const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: Text(
+                hidden ? 'Synopsis hidden until you get here' : ep.episode.overview,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: text.bodySmall?.copyWith(
+                  color: Palette.textSecondary,
+                  fontStyle: hidden ? FontStyle.italic : null,
+                ),
               ),
-              onPressed: () {
-                if (watched) {
-                  ref.read(libraryProvider.notifier).setEpisodes(title, s, [e], false);
-                  showUndoable(context, ref, 'Unmarked ${ep.code}');
-                } else {
-                  markEpisode(context, ref, title, ep);
-                }
-              },
             ),
           ],
         ),
@@ -592,12 +792,12 @@ class _SimilarGrid extends ConsumerWidget {
       sliver: SliverGrid.builder(
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 3,
-          childAspectRatio: 2 / 3,
+          childAspectRatio: 108 / 158,
           mainAxisSpacing: 8,
           crossAxisSpacing: 8,
         ),
         itemCount: list.length,
-        itemBuilder: (_, i) => PosterCard(title: list[i]),
+        itemBuilder: (_, i) => PosterCard(title: list[i], width: null, height: null),
       ),
     );
   }
@@ -647,6 +847,81 @@ class _Details extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+class _HeaderButton extends StatelessWidget {
+  const _HeaderButton({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Container(
+        width: 44,
+        height: 44,
+        decoration: const BoxDecoration(color: Color(0x66000000), shape: BoxShape.circle),
+        child: Center(child: child),
+      ),
+    );
+  }
+}
+
+class _Overview extends StatefulWidget {
+  const _Overview({required this.text});
+
+  final String text;
+
+  @override
+  State<_Overview> createState() => _OverviewState();
+}
+
+class _OverviewState extends State<_Overview> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.bodyLarge?.copyWith(color: Palette.textSoft, height: 1.55);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final painter = TextPainter(
+          text: TextSpan(text: widget.text, style: style),
+          maxLines: 3,
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout(maxWidth: box.maxWidth);
+        final long = painter.didExceedMaxLines;
+        painter.dispose();
+        return GestureDetector(
+          onTap: long ? () => setState(() => _open = !_open) : null,
+          child: AnimatedSize(
+            duration: Motion.of(context, Motion.medium),
+            curve: Motion.standard,
+            alignment: Alignment.topCenter,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  widget.text,
+                  maxLines: _open ? null : 3,
+                  overflow: _open ? null : TextOverflow.ellipsis,
+                  style: style,
+                ),
+                if (long)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      _open ? 'Less' : 'More',
+                      style: const TextStyle(fontWeight: FontWeight.w700, color: Palette.text),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

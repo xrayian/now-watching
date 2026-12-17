@@ -9,14 +9,18 @@ import '../../domain/franchise.dart';
 import '../../domain/media_title.dart';
 import '../../domain/progress.dart';
 import '../../domain/recommender.dart';
+import '../../state/catalog_providers.dart';
 import '../../state/core_providers.dart';
 import '../../state/library_notifier.dart';
 import '../../widgets/choice_chips.dart';
 import '../../widgets/feedback.dart';
+import '../../widgets/motion.dart';
+import '../../widgets/nav_space.dart';
 import '../../widgets/poster_art.dart';
 import '../../widgets/poster_card.dart';
 import '../../widgets/progress_line.dart';
 import '../../widgets/states.dart';
+import '../shell/tab_reselect.dart';
 import 'home_providers.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -24,6 +28,7 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    listenScrollToTop(ref, context, 0);
     final feed = ref.watch(homeFeedProvider);
     final filter = ref.watch(homeFilterProvider);
     final name = ref.watch(authStateProvider.select((s) => s.value?.firstName ?? 'you'));
@@ -32,6 +37,7 @@ class HomeScreen extends ConsumerWidget {
       color: Palette.accent,
       edgeOffset: top,
       onRefresh: () async {
+        ref.invalidate(trendingProvider);
         ref.invalidate(homeFeedProvider);
         await ref.read(homeFeedProvider.future);
       },
@@ -39,129 +45,253 @@ class HomeScreen extends ConsumerWidget {
         slivers: [
           SliverToBoxAdapter(
             child: Padding(
-              padding: EdgeInsets.fromLTRB(16, top + 12, 16, 8),
-              child: Row(
-                children: [
-                  Container(
-                    width: 30,
-                    height: 30,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: Palette.accent,
-                      borderRadius: BorderRadius.circular(6),
+              padding: EdgeInsets.fromLTRB(16, top + 4, 4, 0),
+              child: SizedBox(
+                height: 48,
+                child: Row(
+                  children: [
+                    Container(
+                      width: 30,
+                      height: 30,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: Palette.accent,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: const Icon(LucideIcons.clapperboard, size: 18, color: Palette.accentInk),
                     ),
-                    child: const Icon(LucideIcons.clapperboard, size: 18, color: Palette.accentInk),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text('Top picks for $name', style: AppTheme.display(20)),
-                  ),
-                  IconButton(
-                    tooltip: 'Search',
-                    icon: const Icon(LucideIcons.search),
-                    onPressed: () => context.go('/search'),
-                  ),
-                ],
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Hi, $name',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTheme.display(20),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Search',
+                      iconSize: 22,
+                      icon: const Icon(LucideIcons.search),
+                      onPressed: () => context.go('/search'),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
           SliverToBoxAdapter(
-            child: ChoiceRow<HomeFilter>(
-              options: [for (final f in HomeFilter.values) (f, f.label)],
-              selected: filter,
-              onSelected: ref.read(homeFilterProvider.notifier).select,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: ChoiceRow<HomeFilter>(
+                outlined: true,
+                options: [for (final f in HomeFilter.values) (f, f.label)],
+                selected: filter,
+                onSelected: ref.read(homeFilterProvider.notifier).select,
+              ),
             ),
           ),
-          if (feed.value case final value?)
-            ..._content(value, filter)
-          else if (feed.hasError)
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: ErrorState(onRetry: () => ref.invalidate(homeFeedProvider)),
-            )
-          else
-            const SliverPadding(
-              padding: EdgeInsets.all(16),
-              sliver: SliverToBoxAdapter(child: LoadingBox(height: 420, radius: 8)),
+          SliverToBoxAdapter(
+            child: FadeThrough(
+              child: KeyedSubtree(
+                key: ValueKey((filter, feed.hasValue, feed.hasError)),
+                child: _body(context, ref, feed, filter),
+              ),
             ),
-          const SliverToBoxAdapter(child: SizedBox(height: 24)),
+          ),
+          const NavSpacer(),
         ],
       ),
     );
   }
 
-  List<Widget> _content(HomeFeed feed, HomeFilter filter) {
-    if (filter == HomeFilter.franchises) {
-      return [
-        const SliverToBoxAdapter(child: SectionHeading('Your franchises')),
-        SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          sliver: SliverList.separated(
-            itemCount: feed.franchises.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 12),
-            itemBuilder: (_, i) => FranchiseCard(franchise: feed.franchises[i], wide: true),
-          ),
-        ),
-      ];
+  Widget _body(BuildContext context, WidgetRef ref, AsyncValue<HomeFeed> feed, HomeFilter filter) {
+    if (feed.value case final value?) return _Content(feed: value, filter: filter);
+    if (feed.hasError) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 48),
+        child: ErrorState(onRetry: () => ref.invalidate(homeFeedProvider)),
+      );
     }
-    final hero = feed.hero;
-    return [
-      if (hero != null) SliverToBoxAdapter(child: _Hero(title: hero, reason: feed.heroReason)),
-      if (feed.continueWatching.isNotEmpty)
-        SliverToBoxAdapter(child: _ContinueRow(titles: feed.continueWatching)),
-      ..._pickRows(feed.picks),
-      if (filter == HomeFilter.all && feed.franchises.isNotEmpty)
-        SliverToBoxAdapter(child: _FranchiseRow(franchises: feed.franchises)),
-      SliverToBoxAdapter(child: PosterRow(heading: 'Popular right now', titles: feed.trending)),
-    ];
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+          child: LoadingBox(height: 470, radius: 12),
+        ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(16, 26, 16, 10),
+          child: LoadingBox(height: 18, width: 160, radius: 4),
+        ),
+        _LoadingRow(),
+      ],
+    );
   }
+}
 
-  List<Widget> _pickRows(List<Pick> picks) {
+class _LoadingRow extends StatelessWidget {
+  const _LoadingRow();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 158,
+      child: ListView.separated(
+        physics: const NeverScrollableScrollPhysics(),
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        itemCount: 4,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (_, _) => const LoadingBox(width: 108, height: 158),
+      ),
+    );
+  }
+}
+
+class _Content extends StatelessWidget {
+  const _Content({required this.feed, required this.filter});
+
+  final HomeFeed feed;
+  final HomeFilter filter;
+
+  @override
+  Widget build(BuildContext context) {
+    if (filter == HomeFilter.franchises) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SectionHeading('Your franchises', top: 16),
+          for (final (i, f) in feed.franchises.indexed)
+            FadeSlideIn(
+              delay: Duration(milliseconds: 40 * i),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: FranchiseCard(franchise: f, height: 132),
+              ),
+            ),
+        ],
+      );
+    }
     final groups = <String, List<MediaTitle>>{};
-    for (final p in picks) {
+    for (final Pick p in feed.picks) {
       groups.putIfAbsent(p.reason, () => []).add(p.title);
     }
-    return [
-      for (final e in groups.entries.take(4))
-        SliverToBoxAdapter(child: PosterRow(heading: e.key, titles: e.value)),
-    ];
+    final hero = feed.hero;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (hero != null)
+          FadeSlideIn(
+            child: _Hero(title: hero, reason: feed.heroReason, inProgress: feed.heroInProgress),
+          ),
+        if (feed.continueWatching.isNotEmpty)
+          FadeSlideIn(
+            delay: const Duration(milliseconds: 60),
+            child: _ContinueRow(titles: feed.continueWatching),
+          ),
+        for (final (i, e) in groups.entries.take(4).indexed)
+          FadeSlideIn(
+            delay: Duration(milliseconds: 90 + 30 * i),
+            child: PosterRow(heading: e.key, titles: e.value),
+          ),
+        if (filter == HomeFilter.all && feed.franchises.isNotEmpty)
+          _FranchiseRow(franchises: feed.franchises),
+        PosterRow(heading: 'Popular right now', titles: feed.trending),
+      ],
+    );
   }
 }
 
 class _Hero extends ConsumerWidget {
-  const _Hero({required this.title, this.reason});
+  const _Hero({required this.title, required this.inProgress, this.reason});
 
   final MediaTitle title;
   final String? reason;
+  final bool inProgress;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final saved = ref.watch(libraryProvider.select((s) => s[title.id]?.saved ?? false));
+    final p = ref.watch(libraryProvider.select((s) => s[title.id]));
+    final planned = p?.saved ?? false;
     final text = Theme.of(context).textTheme;
+    final next = title.isSeries ? title.nextEpisode(p) : null;
+    final eyebrow = inProgress ? 'CONTINUE WATCHING' : reason?.toUpperCase();
+    void open() => context.push('/title/${title.id}');
+
+    final Widget primary;
+    if (inProgress) {
+      primary = FilledButton.icon(
+        style: _primaryStyle,
+        onPressed: () => markNextStep(context, ref, title),
+        icon: const Icon(LucideIcons.circleCheck),
+        label: Text(next == null ? 'Mark watched' : 'Mark ${next.code}'),
+      );
+    } else if (title.isMovie) {
+      primary = FilledButton.icon(
+        style: _primaryStyle,
+        onPressed: () => markNextStep(context, ref, title),
+        icon: const Icon(LucideIcons.circleCheck),
+        label: const Text('Seen it'),
+      );
+    } else {
+      primary = FilledButton.icon(
+        style: _primaryStyle,
+        onPressed: open,
+        icon: const Icon(LucideIcons.listVideo),
+        label: const Text('Episodes'),
+      );
+    }
+
+    final Widget secondary = inProgress
+        ? FilledButton.icon(
+            style: _secondaryStyle,
+            onPressed: open,
+            icon: const Icon(LucideIcons.info),
+            label: const Text('Details'),
+          )
+        : FilledButton.icon(
+            style: _secondaryStyle,
+            onPressed: () => togglePlanned(context, ref, title),
+            icon: PopSwitcher(
+              child: Icon(
+                planned ? LucideIcons.bookmarkCheck : LucideIcons.bookmarkPlus,
+                key: ValueKey(planned),
+                color: planned ? Palette.accent : Palette.text,
+              ),
+            ),
+            label: const Text('Planned'),
+          );
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: Semantics(
         container: true,
         label: title.label,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(8),
-          child: AspectRatio(
-            aspectRatio: 0.78,
+        child: Pressable(
+          scale: 0.985,
+          onTap: open,
+          child: Container(
+            height: 470,
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: const [
+                BoxShadow(color: Color(0x80000000), blurRadius: 30, offset: Offset(0, 12)),
+              ],
+            ),
             child: Stack(
               fit: StackFit.expand,
               children: [
-                GestureDetector(
-                  onTap: () => context.push('/title/${title.id}'),
-                  child: PosterArt(title: title, showName: false, radius: 0),
-                ),
+                PosterArt(title: title, showName: false, radius: 0),
                 const IgnorePointer(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [Color(0x00000000), Color(0xE6000000)],
-                        stops: [0.4, 1],
+                        colors: [Color(0x00000000), Color(0x66000000), Color(0xF2000000)],
+                        stops: [0.35, 0.6, 1],
                       ),
                     ),
                   ),
@@ -171,57 +301,52 @@ class _Hero extends ConsumerWidget {
                   right: 16,
                   bottom: 16,
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
+                      if (eyebrow case final e?)
+                        Text(
+                          e,
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Palette.accentSoft,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1.44,
+                          ),
+                        ),
+                      const SizedBox(height: 8),
                       Text(
                         title.name,
                         textAlign: TextAlign.center,
-                        style: AppTheme.display(30),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTheme.display(40, height: 1, spacing: -0.8),
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 8),
                       Text(
-                        [title.kindLabel, ...title.genres.take(2)].join(' · '),
+                        inProgress
+                            ? title.progressLine(p)
+                            : [title.kindLabel, ...title.genres.take(2)].join(' · '),
                         textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: text.bodySmall?.copyWith(color: Palette.textSoft),
                       ),
-                      if (reason case final r?) ...[
-                        const SizedBox(height: 4),
-                        Text(r, style: text.bodySmall?.copyWith(color: Palette.accentSoft)),
+                      if (inProgress) ...[
+                        const SizedBox(height: 10),
+                        SizedBox(
+                          width: 160,
+                          child: ProgressLine(value: title.progressFraction(p)),
+                        ),
                       ],
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 16),
                       Row(
                         children: [
-                          Expanded(
-                            child: FilledButton.icon(
-                              style: FilledButton.styleFrom(
-                                backgroundColor: Palette.text,
-                                foregroundColor: Palette.black,
-                              ),
-                              onPressed: () {
-                                ref.read(libraryProvider.notifier).setWatched(title, true);
-                                showUndoable(context, ref, 'Marked ${title.label} as watched');
-                              },
-                              icon: const Icon(LucideIcons.check, size: 18),
-                              label: const Text('Mark watched'),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: FilledButton.icon(
-                              style: FilledButton.styleFrom(
-                                backgroundColor: const Color(0x99545454),
-                                foregroundColor: Palette.text,
-                              ),
-                              onPressed: () {
-                                final now = ref.read(libraryProvider.notifier).toggleSaved(title.id);
-                                showNote(context, now ? 'Saved to My list' : 'Removed from My list');
-                              },
-                              icon: Icon(
-                                saved ? LucideIcons.bookmarkCheck : LucideIcons.bookmark,
-                                size: 18,
-                              ),
-                              label: const Text('My list'),
-                            ),
-                          ),
+                          Expanded(child: SizedBox(height: 46, child: primary)),
+                          const SizedBox(width: 8),
+                          Expanded(child: SizedBox(height: 46, child: secondary)),
                         ],
                       ),
                     ],
@@ -234,6 +359,18 @@ class _Hero extends ConsumerWidget {
       ),
     );
   }
+
+  static final _primaryStyle = FilledButton.styleFrom(
+    backgroundColor: Palette.text,
+    foregroundColor: Palette.black,
+    padding: const EdgeInsets.symmetric(horizontal: 12),
+  );
+
+  static final _secondaryStyle = FilledButton.styleFrom(
+    backgroundColor: const Color(0x99545454),
+    foregroundColor: Palette.text,
+    padding: const EdgeInsets.symmetric(horizontal: 12),
+  );
 }
 
 class _ContinueRow extends ConsumerWidget {
@@ -243,53 +380,151 @@ class _ContinueRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final library = ref.watch(libraryProvider.select((s) => s.entries));
-    final text = Theme.of(context).textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SectionHeading('Continue watching'),
         SizedBox(
-          height: 176,
+          height: 216,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16),
             itemCount: titles.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 10),
-            itemBuilder: (_, i) {
-              final t = titles[i];
-              final p = library[t.id];
-              return SizedBox(
-                width: 200,
-                child: InkWell(
+            separatorBuilder: (_, _) => const SizedBox(width: 8),
+            itemBuilder: (_, i) => _ContinueCard(title: titles[i]),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ContinueCard extends ConsumerWidget {
+  const _ContinueCard({required this.title});
+
+  final MediaTitle title;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = ref.watch(libraryProvider.select((s) => s[title.id]));
+    final next = title.isSeries ? title.nextEpisode(p) : null;
+    final tag = next?.code ?? (title.isMovie ? 'Film' : null);
+    return SizedBox(
+      width: 120,
+      child: Column(
+        children: [
+          Semantics(
+            button: true,
+            label: '${title.label}, ${title.progressLine(p)}',
+            excludeSemantics: true,
+            child: Pressable(
+              onTap: () => context.push('/title/${title.id}'),
+              child: SizedBox(
+                width: 120,
+                height: 172,
+                child: ClipRRect(
                   borderRadius: BorderRadius.circular(6),
-                  onTap: () => context.push('/title/${t.id}'),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  child: Stack(
+                    fit: StackFit.expand,
                     children: [
-                      SizedBox(
-                        height: 112,
-                        width: 200,
-                        child: PosterArt(title: t, useBackdrop: true),
+                      PosterArt(title: title, showName: false, radius: 0),
+                      const DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Color(0x00000000), Color(0xCC000000)],
+                            stops: [0.45, 1],
+                          ),
+                        ),
                       ),
-                      const SizedBox(height: 6),
-                      ProgressLine(value: t.progressFraction(p)),
-                      const SizedBox(height: 6),
-                      Text(t.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.titleSmall),
-                      Text(
-                        t.progressLine(p),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: text.bodySmall?.copyWith(color: Palette.textMuted),
+                      if (tag != null)
+                        Positioned(
+                          top: 6,
+                          left: 6,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: const Color(0xCC000000),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Text(
+                              tag,
+                              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+                            ),
+                          ),
+                        ),
+                      Positioned(
+                        left: 8,
+                        right: 8,
+                        bottom: 12,
+                        child: Text(
+                          title.label,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTheme.display(16, height: 1.1),
+                        ),
+                      ),
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        child: ProgressLine(
+                          value: title.progressFraction(p),
+                          height: 4,
+                          radius: 0,
+                        ),
                       ),
                     ],
                   ),
                 ),
-              );
-            },
+              ),
+            ),
           ),
+          SizedBox(
+            height: 44,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _SmallAction(
+                  icon: LucideIcons.info,
+                  tooltip: 'Details',
+                  onTap: () => context.push('/title/${title.id}'),
+                ),
+                _SmallAction(
+                  icon: LucideIcons.circleCheck,
+                  tooltip: next == null ? 'Mark watched' : 'Mark ${next.code} watched',
+                  onTap: () => markNextStep(context, ref, title),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SmallAction extends StatelessWidget {
+  const _SmallAction({required this.icon, required this.tooltip, required this.onTap});
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Pressable(
+        onTap: onTap,
+        scale: 0.85,
+        child: SizedBox(
+          width: 48,
+          height: 44,
+          child: Icon(icon, size: 22, color: Palette.textSecondary),
         ),
-      ],
+      ),
     );
   }
 }
@@ -306,13 +541,13 @@ class _FranchiseRow extends StatelessWidget {
       children: [
         const SectionHeading('Your franchises'),
         SizedBox(
-          height: 120,
+          height: 132,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16),
             itemCount: franchises.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 10),
-            itemBuilder: (_, i) => SizedBox(width: 230, child: FranchiseCard(franchise: franchises[i])),
+            separatorBuilder: (_, _) => const SizedBox(width: 8),
+            itemBuilder: (_, i) => SizedBox(width: 248, child: FranchiseCard(franchise: franchises[i])),
           ),
         ),
       ],
@@ -321,51 +556,92 @@ class _FranchiseRow extends StatelessWidget {
 }
 
 class FranchiseCard extends ConsumerWidget {
-  const FranchiseCard({required this.franchise, this.wide = false, super.key});
+  const FranchiseCard({required this.franchise, this.height, super.key});
 
   final Franchise franchise;
-  final bool wide;
+  final double? height;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final library = ref.watch(libraryProvider.select((s) => s.entries));
-    final watched = franchise.items.where((id) {
+    final titles = ref.watch(knownTitlesProvider).value ?? const {};
+    bool done(String id) {
       final p = library[id];
-      return p != null && (p.movieWatched || p.episodes.isNotEmpty);
-    }).length;
-    final text = Theme.of(context).textTheme;
+      final t = titles[id];
+      if (t != null) return t.isWatched(p);
+      return p?.movieWatched ?? false;
+    }
+
+    final watched = franchise.items.where(done).length;
+    final total = franchise.items.length;
+    final nextId = franchise.items.where((id) => !done(id)).firstOrNull;
+    final nextName = nextId == null ? null : titles[nextId]?.label;
+    final status = [
+      '$watched of $total watched',
+      if (nextName != null) 'Next: $nextName',
+    ].join(' · ');
     return Semantics(
       button: true,
-      label: '${franchise.name}, $watched of ${franchise.items.length} watched',
+      label: '${franchise.name}, $status',
       excludeSemantics: true,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(8),
+      child: Pressable(
+        scale: 0.97,
         onTap: () => context.push('/franchise/${franchise.id}'),
         child: SizedBox(
-          height: wide ? 120 : null,
+          height: height,
           child: ClipRRect(
             borderRadius: BorderRadius.circular(8),
             child: Stack(
               fit: StackFit.expand,
               children: [
                 GradientArt(colors: franchise.palette),
+                const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0x00000000), Color(0x8C000000)],
+                    ),
+                  ),
+                ),
                 Padding(
                   padding: const EdgeInsets.all(14),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(LucideIcons.layers, size: 18, color: Palette.text),
+                      Row(
+                        children: [
+                          const Icon(LucideIcons.layers, size: 14, color: Palette.textSoft),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              franchise.subtitle.isEmpty ? 'Franchise' : franchise.subtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: Palette.textSoft,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                       const Spacer(),
-                      Text(franchise.name, style: AppTheme.display(18)),
-                      const SizedBox(height: 2),
                       Text(
-                        '$watched of ${franchise.items.length} watched',
-                        style: text.bodySmall?.copyWith(color: Palette.textSoft),
+                        franchise.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTheme.display(18),
                       ),
                       const SizedBox(height: 8),
-                      ProgressLine(
-                        value: franchise.items.isEmpty ? 0 : watched / franchise.items.length,
-                        track: const Color(0x33FFFFFF),
+                      SegmentedProgress(done: [for (final id in franchise.items) done(id)]),
+                      const SizedBox(height: 6),
+                      Text(
+                        status,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 12, color: Palette.textSoft),
                       ),
                     ],
                   ),

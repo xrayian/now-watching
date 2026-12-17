@@ -8,6 +8,7 @@ class Episode {
     required this.title,
     required this.runtime,
     required this.overview,
+    this.still,
   });
 
   factory Episode.fromJson(Map<String, dynamic> json) => Episode(
@@ -15,12 +16,14 @@ class Episode {
     title: json['title'] as String,
     runtime: (json['runtime'] as int?) ?? 0,
     overview: (json['overview'] as String?) ?? '',
+    still: json['still'] as String?,
   );
 
   final int number;
   final String title;
   final int runtime;
   final String overview;
+  final String? still;
 }
 
 class Season {

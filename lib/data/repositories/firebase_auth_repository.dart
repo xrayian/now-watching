@@ -55,6 +55,10 @@ class FirebaseAuthRepository implements AuthRepository {
       );
 
   @override
+  Future<void> sendPasswordReset(String email) =>
+      _guard(() => _auth.sendPasswordResetEmail(email: email.trim()));
+
+  @override
   Future<void> signInWithGoogle() => _guard(() async {
     await (_googleReady ??= GoogleSignIn.instance.initialize(
       clientId: Env.googleIosClientId.isEmpty ? null : Env.googleIosClientId,

@@ -14,11 +14,16 @@ abstract final class Palette {
   static const textMuted = Color(0xFFA3A3A3);
   static const textFaint = Color(0xFF8C8C8C);
   static const chipLight = Color(0xFFF2F2F2);
-  static const accent = Color(0xFFF5B544);
-  static const accentSoft = Color(0xFFFFD28A);
-  static const accentInk = Color(0xFF1A1305);
-  static const success = Color(0xFF7FD6A8);
+  static const accent = Color(0xFF6BCB55);
+  static const accentSoft = Color(0xFFA8E293);
+  static const accentDeep = Color(0xFF2F6B24);
+  static const accentGlow = Color(0x296BCB55);
+  static const accentInk = Color(0xFF0B1A06);
+  static const success = Color(0xFF8FDA78);
   static const danger = Color(0xFFFF9B8C);
   static const scrimTop = Color(0x00000000);
   static const scrimBottom = Color(0xE6000000);
+  static const track = Color(0x38FFFFFF);
+  static const glass = Color(0xD9161616);
+  static const glassBorder = Color(0x14FFFFFF);
 }

@@ -66,3 +66,11 @@ final recommenderProvider = FutureProvider<Recommender>((ref) async {
     dismissed: dismissed,
   );
 });
+
+final titleArtProvider = FutureProvider.family<({String? poster, String? backdrop}), String>((
+  ref,
+  id,
+) async {
+  final t = await ref.watch(titleSummaryProvider(id).future);
+  return (poster: t?.posterPath, backdrop: t?.backdropPath);
+});

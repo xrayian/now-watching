@@ -41,6 +41,7 @@ class HomeFeed {
   const HomeFeed({
     required this.hero,
     required this.heroReason,
+    required this.heroInProgress,
     required this.continueWatching,
     required this.picks,
     required this.franchises,
@@ -49,6 +50,7 @@ class HomeFeed {
 
   final MediaTitle? hero;
   final String? heroReason;
+  final bool heroInProgress;
   final List<MediaTitle> continueWatching;
   final List<Pick> picks;
   final List<Franchise> franchises;
@@ -75,10 +77,23 @@ final homeFeedProvider = FutureProvider<HomeFeed>((ref) async {
   final picks = recommender.picks().where((p) => filter.matches(p.title)).toList();
   final cont = continuing.where(filter.matches).toList();
   final trend = trending.where(filter.matches).toList();
+  final resuming = cont.firstOrNull;
+  if (resuming != null) {
+    return HomeFeed(
+      hero: resuming,
+      heroReason: null,
+      heroInProgress: true,
+      continueWatching: cont.skip(1).toList(),
+      picks: picks,
+      franchises: franchises,
+      trending: trend,
+    );
+  }
   final hero = picks.firstOrNull;
   return HomeFeed(
     hero: hero?.title ?? trend.firstOrNull,
-    heroReason: hero?.reason,
+    heroReason: hero?.reason ?? (trend.isEmpty ? null : 'Popular right now'),
+    heroInProgress: false,
     continueWatching: cont,
     picks: hero == null ? picks : picks.skip(1).toList(),
     franchises: franchises,

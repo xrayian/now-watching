@@ -17,14 +17,31 @@ abstract final class AppTheme {
     systemStatusBarContrastEnforced: false,
   );
 
-  static TextStyle display(double size, {FontWeight weight = FontWeight.w700}) =>
-      GoogleFonts.spaceGrotesk(
-        fontSize: size,
-        fontWeight: weight,
-        color: Palette.text,
-        height: 1.1,
-        letterSpacing: -0.4,
-      );
+  static TextStyle display(
+    double size, {
+    FontWeight weight = FontWeight.w700,
+    double height = 1.1,
+    double spacing = 0,
+  }) => GoogleFonts.spaceGrotesk(
+    fontSize: size,
+    fontWeight: weight,
+    color: Palette.text,
+    height: height,
+    letterSpacing: spacing,
+  );
+
+  static TextStyle ui(
+    double size, {
+    FontWeight weight = FontWeight.w400,
+    Color color = Palette.text,
+    double? height,
+  }) => GoogleFonts.inter(
+    fontSize: size,
+    fontWeight: weight,
+    color: color,
+    height: height,
+    letterSpacing: 0,
+  );
 
   static ThemeData build() {
     final base = ThemeData(
@@ -49,16 +66,18 @@ abstract final class AppTheme {
     );
     return base.copyWith(
       textTheme: text.copyWith(
-        headlineLarge: display(32),
-        headlineMedium: display(26),
-        headlineSmall: display(22),
+        headlineLarge: display(32, spacing: -0.64),
+        headlineMedium: display(28, spacing: -0.28),
+        headlineSmall: display(24),
         titleLarge: display(20),
-        titleMedium: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-        bodyMedium: text.bodyMedium?.copyWith(
-          color: Palette.textSoft,
-          height: 1.45,
-        ),
-        bodySmall: text.bodySmall?.copyWith(color: Palette.textMuted),
+        titleMedium: ui(18, weight: FontWeight.w700),
+        titleSmall: ui(15, weight: FontWeight.w600, height: 1.25),
+        bodyLarge: ui(15, height: 1.5),
+        bodyMedium: ui(14, color: Palette.textSoft, height: 1.5),
+        bodySmall: ui(13, color: Palette.textMuted, height: 1.4),
+        labelLarge: ui(15, weight: FontWeight.w700),
+        labelMedium: ui(14, weight: FontWeight.w600),
+        labelSmall: ui(12),
       ),
       appBarTheme: const AppBarTheme(
         backgroundColor: Palette.black,
@@ -82,12 +101,10 @@ abstract final class AppTheme {
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: Palette.chipLight,
-        contentTextStyle: text.bodyMedium?.copyWith(
-          color: Palette.black,
-          fontWeight: FontWeight.w600,
-        ),
-        actionTextColor: Palette.black,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        contentTextStyle: ui(14, weight: FontWeight.w500, color: Palette.black),
+        actionTextColor: Palette.accentDeep,
+        insetPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
       ),
       bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: Palette.background,
@@ -127,34 +144,55 @@ abstract final class AppTheme {
           disabledBackgroundColor: Palette.surfaceHigh,
           disabledForegroundColor: Palette.textFaint,
           minimumSize: const Size.fromHeight(48),
-          textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+          iconSize: 20,
+          textStyle: ui(15, weight: FontWeight.w700),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: Palette.text,
+          backgroundColor: Palette.surfaceHigh,
           minimumSize: const Size.fromHeight(48),
-          side: const BorderSide(color: Palette.outlineStrong),
-          textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+          iconSize: 20,
+          side: BorderSide.none,
+          textStyle: ui(15, weight: FontWeight.w700),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: Palette.text,
-          minimumSize: const Size(48, 48),
-          textStyle: const TextStyle(fontWeight: FontWeight.w600),
+          minimumSize: const Size(48, 44),
+          textStyle: ui(14, weight: FontWeight.w600),
         ),
       ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(
         color: Palette.accent,
-        linearTrackColor: Color(0x38FFFFFF),
+        linearTrackColor: Palette.track,
       ),
       sliderTheme: const SliderThemeData(
         activeTrackColor: Palette.accent,
         thumbColor: Palette.accent,
         inactiveTrackColor: Palette.outline,
+        trackHeight: 4,
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? Palette.accentInk : Palette.textMuted,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? Palette.accent : Palette.surfaceHigh,
+        ),
+        trackOutlineColor: const WidgetStatePropertyAll(Color(0x00000000)),
+      ),
+      listTileTheme: ListTileThemeData(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+        horizontalTitleGap: 14,
+        minTileHeight: 60,
+        iconColor: Palette.text,
+        titleTextStyle: ui(15, weight: FontWeight.w600),
+        subtitleTextStyle: ui(13, color: Palette.textMuted),
       ),
     );
   }

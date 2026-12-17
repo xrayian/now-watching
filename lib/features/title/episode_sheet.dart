@@ -29,6 +29,7 @@ Future<void> markEpisode(
   final all = await showModalBottomSheet<bool>(
     context: context,
     showDragHandle: true,
+    backgroundColor: Palette.surface,
     builder: (context) => SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
@@ -39,18 +40,24 @@ Future<void> markEpisode(
             Text('Also mark the earlier episodes?', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 8),
             Text(
-              '$gaps earlier ${gaps == 1 ? 'episode isn’t' : 'episodes aren’t'} marked in ${ep.season.name}.',
+              '$gaps earlier ${gaps == 1 ? 'episode isn’t' : 'episodes aren’t'} marked yet.',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Palette.textSecondary),
             ),
             const SizedBox(height: 20),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text('Mark episodes 1 to ${ep.episode.number}'),
+            SizedBox(
+              height: 46,
+              child: FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: Text('Mark everything up to ${ep.code}'),
+              ),
             ),
-            const SizedBox(height: 10),
-            OutlinedButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text('Only episode ${ep.episode.number}'),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 46,
+              child: OutlinedButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text('Only ${ep.code}'),
+              ),
             ),
           ],
         ),
@@ -60,7 +67,7 @@ Future<void> markEpisode(
   if (all == null || !context.mounted) return;
   if (all) {
     library.markEpisodesUpTo(title, ep.season.number, ep.episode.number);
-    showUndoable(context, ref, 'Marked episodes 1 to ${ep.episode.number}');
+    showUndoable(context, ref, 'Marked everything up to ${ep.code}');
   } else {
     library.setEpisodes(title, ep.season.number, [ep.episode.number], true);
     showUndoable(context, ref, 'Marked ${ep.code} as watched');
@@ -76,6 +83,7 @@ Future<void> showEpisodeSheet(
   isScrollControlled: true,
   showDragHandle: true,
   useSafeArea: true,
+  backgroundColor: Palette.surface,
   builder: (_) => EpisodeSheet(title: title, initial: ep),
 );
 
