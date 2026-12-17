@@ -691,7 +691,7 @@ class _EpisodeRow extends ConsumerWidget {
                       const SizedBox(height: 2),
                       Text(
                         resumeHere
-                            ? 'Stopped at ${formatClock(r?.seconds ?? 0)} · ${formatRuntime(ep.episode.runtime)}'
+                            ? 'Stopped at ${formatClock(r.seconds)} · ${formatRuntime(ep.episode.runtime)}'
                             : formatRuntime(ep.episode.runtime),
                         style: text.bodySmall,
                       ),

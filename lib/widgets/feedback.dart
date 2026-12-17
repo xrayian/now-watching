@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/media_title.dart';
-import '../domain/progress.dart';
 import '../state/library_notifier.dart';
 
 void _show(BuildContext context, SnackBar bar) {
