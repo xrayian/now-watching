@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
 import '../../domain/media_title.dart';
+import '../cache/disk_cache.dart';
 import 'catalog_source.dart';
 
 class TmdbException implements Exception {
@@ -15,34 +17,67 @@ class TmdbException implements Exception {
 }
 
 class TmdbCatalogSource implements CatalogSource {
-  TmdbCatalogSource({required String readToken, http.Client? client})
-    : _token = readToken,
-      _client = client ?? http.Client();
+  TmdbCatalogSource({
+    required String readToken,
+    http.Client? client,
+    DiskCache? cache,
+  }) : _token = readToken,
+       _client = client ?? http.Client(),
+       _cache = cache ?? DiskCache('tmdb', maxBytes: 40 * 1024 * 1024);
 
   static const _host = 'api.themoviedb.org';
   static const imageBase = 'https://image.tmdb.org/t/p';
 
   final String _token;
   final http.Client _client;
+  final DiskCache _cache;
   final _summaries = <String, MediaTitle>{};
   final _details = <String, MediaTitle>{};
+
+  static Duration _freshFor(String path) {
+    if (path.startsWith('/trending')) return const Duration(hours: 6);
+    if (path.startsWith('/search')) return const Duration(hours: 12);
+    return const Duration(days: 3);
+  }
 
   Future<Map<String, dynamic>> _get(
     String path, [
     Map<String, String> query = const {},
   ]) async {
     final uri = Uri.https(_host, '/3$path', {'language': 'en-US', ...query});
-    final res = await _client
-        .get(
-          uri,
-          headers: {
-            'Authorization': 'Bearer $_token',
-            'Accept': 'application/json',
-          },
-        )
-        .timeout(const Duration(seconds: 15));
-    if (res.statusCode != 200) throw TmdbException(res.statusCode);
-    return jsonDecode(res.body) as Map<String, dynamic>;
+    final key = DiskCache.keyFor(uri.toString());
+    final cached = await _cache.read(key);
+    if (cached != null && cached.age < _freshFor(path)) {
+      final hit = _decode(cached.bytes);
+      if (hit != null) return hit;
+    }
+    try {
+      final res = await _client
+          .get(
+            uri,
+            headers: {
+              'Authorization': 'Bearer $_token',
+              'Accept': 'application/json',
+            },
+          )
+          .timeout(const Duration(seconds: 15));
+      if (res.statusCode != 200) throw TmdbException(res.statusCode);
+      final json = jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
+      unawaited(_cache.write(key, res.bodyBytes));
+      return json;
+    } on Exception {
+      final stale = cached == null ? null : _decode(cached.bytes);
+      if (stale != null) return stale;
+      rethrow;
+    }
+  }
+
+  static Map<String, dynamic>? _decode(List<int> bytes) {
+    try {
+      return jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
+    } on FormatException {
+      return null;
+    }
   }
 
   static (String, int)? parseId(String id) {
@@ -114,6 +149,7 @@ class TmdbCatalogSource implements CatalogSource {
             title: (e['name'] as String?) ?? 'Episode ${e['episode_number']}',
             runtime: (e['runtime'] as int?) ?? placeholder.episodes.first.runtime,
             overview: (e['overview'] as String?) ?? '',
+            still: _image(e['still_path'], 'w300'),
           ),
       ];
       return Season(
@@ -148,6 +184,7 @@ class TmdbCatalogSource implements CatalogSource {
       final m = r as Map<String, dynamic>;
       final type = m['media_type'] as String?;
       if (type != 'tv' && type != 'movie') continue;
+      if (m['poster_path'] == null && m['backdrop_path'] == null) continue;
       final id = '$type:${m['id']}';
       out.add(_summaries[id] ?? _lite(id, type!, m));
     }

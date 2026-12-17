@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/media_title.dart';
 import '../../domain/progress.dart';
+import '../../domain/title_progress.dart';
 import '../../state/catalog_providers.dart';
 import '../../state/library_notifier.dart';
 
@@ -11,7 +12,7 @@ extension LibrarySegmentLabel on LibrarySegment {
   String get label => switch (this) {
     LibrarySegment.watching => 'Watching',
     LibrarySegment.watched => 'Watched',
-    LibrarySegment.saved => 'My list',
+    LibrarySegment.saved => 'Plan to watch',
     LibrarySegment.dropped => 'Dropped',
   };
 }
@@ -72,4 +73,113 @@ final libraryViewProvider = FutureProvider<LibraryView>((ref) async {
     episodesWatched: episodes,
     hoursWatched: minutes ~/ 60,
   );
+});
+
+enum DiaryFilter { all, series, films, anime }
+
+extension DiaryFilterLabel on DiaryFilter {
+  String get label => switch (this) {
+    DiaryFilter.all => 'All',
+    DiaryFilter.series => 'Series',
+    DiaryFilter.films => 'Films',
+    DiaryFilter.anime => 'Anime',
+  };
+
+  bool matches(MediaTitle t) => switch (this) {
+    DiaryFilter.all => true,
+    DiaryFilter.series => t.isSeries && !t.anime,
+    DiaryFilter.films => t.isMovie && !t.anime,
+    DiaryFilter.anime => t.anime,
+  };
+}
+
+final diaryFilterProvider = NotifierProvider<DiaryFilterNotifier, DiaryFilter>(
+  DiaryFilterNotifier.new,
+);
+
+class DiaryFilterNotifier extends Notifier<DiaryFilter> {
+  @override
+  DiaryFilter build() => DiaryFilter.all;
+
+  void select(DiaryFilter value) => state = value;
+}
+
+class DiaryEntry {
+  const DiaryEntry({required this.title, required this.liked, required this.disliked});
+
+  final MediaTitle title;
+  final bool liked;
+  final bool disliked;
+}
+
+class DiaryMonth {
+  const DiaryMonth({
+    required this.month,
+    required this.entries,
+    required this.minutes,
+    required this.episodes,
+  });
+
+  final DateTime? month;
+  final List<DiaryEntry> entries;
+  final int minutes;
+  final int episodes;
+}
+
+class WatchDiary {
+  const WatchDiary({required this.months, required this.recent, required this.topGenre});
+
+  final List<DiaryMonth> months;
+  final List<({DateTime month, int count})> recent;
+  final String? topGenre;
+
+  bool get isEmpty => months.isEmpty;
+}
+
+final watchDiaryProvider = FutureProvider<WatchDiary>((ref) async {
+  final titles = await ref.watch(knownTitlesProvider.future);
+  final entries = ref.watch(libraryProvider.select((s) => s.entries));
+  final filter = ref.watch(diaryFilterProvider);
+  final watched = [
+    for (final p in entries.values)
+      if (titles[p.titleId] case final t?
+          when !p.dropped && t.isWatched(p) && filter.matches(t))
+        (t, p),
+  ]..sort((a, b) => (b.$2.updatedAt ?? DateTime(0)).compareTo(a.$2.updatedAt ?? DateTime(0)));
+
+  final grouped = <DateTime?, List<(MediaTitle, TitleProgress)>>{};
+  final genres = <String, int>{};
+  for (final item in watched) {
+    final at = item.$2.updatedAt;
+    final key = at == null ? null : DateTime(at.year, at.month);
+    grouped.putIfAbsent(key, () => []).add(item);
+    for (final g in item.$1.genres) {
+      genres[g] = (genres[g] ?? 0) + 1;
+    }
+  }
+
+  final months = [
+    for (final e in grouped.entries)
+      DiaryMonth(
+        month: e.key,
+        entries: [
+          for (final (t, p) in e.value)
+            DiaryEntry(title: t, liked: p.rating > 0, disliked: p.rating < 0),
+        ],
+        minutes: e.value.fold(0, (sum, x) => sum + x.$1.watchedMinutes(x.$2)),
+        episodes: e.value.fold(0, (sum, x) => sum + (x.$1.isSeries ? x.$1.watchedCount(x.$2) : 0)),
+      ),
+  ];
+
+  final now = DateTime.now();
+  final recent = [
+    for (var i = 5; i >= 0; i--)
+      (
+        month: DateTime(now.year, now.month - i),
+        count: grouped[DateTime(now.year, now.month - i)]?.length ?? 0,
+      ),
+  ];
+
+  final top = genres.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+  return WatchDiary(months: months, recent: recent, topGenre: top.firstOrNull?.key);
 });

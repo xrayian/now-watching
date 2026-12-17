@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/palette.dart';
@@ -8,7 +7,6 @@ import '../../domain/media_title.dart';
 import '../../state/catalog_providers.dart';
 import '../../state/library_notifier.dart';
 import '../../state/settings_notifier.dart';
-import '../../widgets/feedback.dart';
 import '../../widgets/poster_art.dart';
 import '../../widgets/poster_card.dart';
 import '../../widgets/states.dart';
@@ -123,17 +121,6 @@ class TasteScreen extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
           child: Row(
             children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () => showNote(
-                    context,
-                    'Importing from other apps is coming in a later update.',
-                  ),
-                  icon: const Icon(LucideIcons.import, size: 18),
-                  label: const Text('Import instead'),
-                ),
-              ),
-              const SizedBox(width: 12),
               Expanded(
                 child: FilledButton(
                   onPressed: () {

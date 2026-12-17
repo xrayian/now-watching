@@ -13,6 +13,7 @@ import '../../widgets/back_button.dart';
 import '../../widgets/choice_chips.dart';
 import '../../widgets/feedback.dart';
 import '../../widgets/poster_art.dart';
+import '../../widgets/motion.dart';
 import '../../widgets/poster_card.dart';
 import '../../widgets/progress_line.dart';
 import '../../widgets/states.dart';
@@ -108,7 +109,7 @@ class _FranchiseBody extends ConsumerWidget {
       slivers: [
         SliverToBoxAdapter(
           child: SizedBox(
-            height: 220 + top,
+            height: 196 + top,
             child: Stack(
               fit: StackFit.expand,
               children: [
@@ -131,6 +132,16 @@ class _FranchiseBody extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      const Text(
+                        'FRANCHISE',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.44,
+                          color: Palette.accentSoft,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
                       Text(franchise.name, style: AppTheme.display(30)),
                       if (franchise.subtitle.isNotEmpty) ...[
                         const SizedBox(height: 4),
@@ -149,16 +160,22 @@ class _FranchiseBody extends ConsumerWidget {
             children: [
               Text('$watched of ${items.length} watched', style: text.titleSmall),
               const SizedBox(height: 8),
-              ProgressLine(value: items.isEmpty ? 0 : watched / items.length),
+              SegmentedProgress(
+                height: 6,
+                done: [for (final t in items) t.isWatched(library[t.id])],
+              ),
               const SizedBox(height: 16),
               if (watched < items.length)
-                FilledButton.icon(
-                  onPressed: () {
-                    ref.read(libraryProvider.notifier).markAllWatched(items);
-                    showUndoable(context, ref, 'Marked all of ${franchise.name} as watched');
-                  },
-                  icon: const Icon(LucideIcons.listChecks, size: 18),
-                  label: const Text('Mark all watched'),
+                SizedBox(
+                  height: 46,
+                  child: FilledButton.icon(
+                    onPressed: () {
+                      ref.read(libraryProvider.notifier).markAllWatched(items);
+                      showUndoable(context, ref, 'Marked all of ${franchise.name} as watched');
+                    },
+                    icon: const Icon(LucideIcons.listChecks),
+                    label: const Text('Mark all watched'),
+                  ),
                 )
               else
                 Row(
@@ -190,11 +207,69 @@ class _FranchiseBody extends ConsumerWidget {
           if (name == null) const SliverToBoxAdapter(child: SizedBox(height: 8)),
           SliverList.builder(
             itemCount: list.length,
-            itemBuilder: (_, i) => TitleRow(title: list[i]),
+            itemBuilder: (_, i) => FadeSlideIn(
+              key: ValueKey((order, list[i].id)),
+              delay: Duration(milliseconds: 25 * i.clamp(0, 8)),
+              offset: 8,
+              child: TitleRow(
+                title: list[i],
+                trailing: _RowToggle(title: list[i]),
+              ),
+            ),
           ),
         ],
         SliverToBoxAdapter(child: SizedBox(height: 24 + MediaQuery.paddingOf(context).bottom)),
       ],
+    );
+  }
+}
+
+class _RowToggle extends ConsumerWidget {
+  const _RowToggle({required this.title});
+
+  final MediaTitle title;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final watched = ref.watch(libraryProvider.select((s) => title.isWatched(s[title.id])));
+    return SizedBox(
+      width: 48,
+      height: 48,
+      child: Tooltip(
+        message: watched ? 'Unmark ${title.label}' : 'Mark ${title.label} watched',
+        child: Pressable(
+          scale: 0.85,
+          onTap: () {
+            ref.read(libraryProvider.notifier).setWatched(title, !watched);
+            showUndoable(
+              context,
+              ref,
+              watched ? 'Unmarked ${title.label}' : 'Marked ${title.label} as watched',
+            );
+          },
+          child: Center(
+            child: PopSwitcher(
+              child: watched
+                  ? Container(
+                      key: const ValueKey(true),
+                      width: 32,
+                      height: 32,
+                      decoration: const BoxDecoration(color: Palette.accent, shape: BoxShape.circle),
+                      child: const Icon(LucideIcons.check, size: 18, color: Palette.accentInk),
+                    )
+                  : Container(
+                      key: const ValueKey(false),
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Palette.outlineStrong, width: 2),
+                      ),
+                    ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

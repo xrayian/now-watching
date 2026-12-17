@@ -37,6 +37,9 @@ class SettingsNotifier extends Notifier<UserSettings> {
 
   void dismiss(String id) => _save(state.copyWith(dismissed: {...state.dismissed, id}));
 
+  void undismiss(String id) =>
+      _save(state.copyWith(dismissed: {...state.dismissed}..remove(id)));
+
   void clearDismissed() => _save(state.copyWith(dismissed: const {}));
 
   void setSyncRule(SyncRule rule) => _save(state.copyWith(syncRule: rule));

@@ -5,9 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/palette.dart';
 import '../../state/catalog_providers.dart';
 import '../../state/settings_notifier.dart';
+import '../../widgets/motion.dart';
+import '../../widgets/nav_space.dart';
 import '../../widgets/poster_card.dart';
 import '../../widgets/states.dart';
 import '../../widgets/title_row.dart';
+import '../shell/tab_reselect.dart';
 import 'search_providers.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
@@ -46,6 +49,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     final query = ref.watch(searchQueryProvider);
+    ref.listen(tabReselectProvider, (_, next) {
+      if (next.index == 1) _focus.requestFocus();
+    });
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -137,7 +143,6 @@ class _Idle extends ConsumerWidget {
               ),
           ],
         },
-        const SizedBox(height: 24),
       ],
     );
   }
@@ -163,11 +168,14 @@ class _Results extends ConsumerWidget {
             body: 'Check the spelling, or try the original title.',
           );
         }
-        return ListView.builder(
+        return FadeThrough(
+          child: ListView.builder(
+            key: ValueKey(Object.hashAll(list.map((t) => t.id))),
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: const EdgeInsets.only(top: 4, bottom: 24),
+          padding: EdgeInsets.only(top: 4, bottom: navClearance(context)),
           itemCount: list.length,
-          itemBuilder: (_, i) => TitleRow(title: list[i], onOpen: onOpen),
+            itemBuilder: (_, i) => TitleRow(title: list[i], onOpen: onOpen),
+          ),
         );
       },
     );

@@ -13,11 +13,13 @@ class LibraryState {
     this.entries = const {},
     this.loaded = false,
     this.undo,
+    this.undoToken = 0,
   });
 
   final Map<String, TitleProgress> entries;
   final bool loaded;
   final Map<String, TitleProgress?>? undo;
+  final int undoToken;
 
   TitleProgress? operator [](String id) => entries[id];
 
@@ -32,6 +34,7 @@ class LibraryState {
     entries: entries ?? this.entries,
     loaded: loaded ?? this.loaded,
     undo: clearUndo ? null : (undo ?? this.undo),
+    undoToken: undo != null ? undoToken + 1 : undoToken,
   );
 }
 
@@ -86,10 +89,13 @@ class LibraryNotifier extends Notifier<LibraryState> {
 
   Future<void> flush() => Future.wait(_pending.toList());
 
-  void undo() {
+  int get undoToken => state.undoToken;
+
+  void undo({int? token}) {
     final snapshot = state.undo;
     final store = _store;
     if (snapshot == null || store == null) return;
+    if (token != null && token != state.undoToken) return;
     final next = {...state.entries};
     for (final e in snapshot.entries) {
       final previous = e.value;
@@ -106,10 +112,9 @@ class LibraryNotifier extends Notifier<LibraryState> {
 
   int gapsBefore(MediaTitle title, int season, int episode) {
     final p = state.entries[title.id];
-    final s = title.seasons.where((x) => x.number == season).firstOrNull;
-    if (s == null) return 0;
-    return s.episodes
-        .where((e) => e.number < episode && !(p?.hasEpisode(season, e.number) ?? false))
+    return title
+        .episodesBefore(season, episode)
+        .where((r) => !(p?.hasEpisode(r.season.number, r.episode.number) ?? false))
         .length;
   }
 
@@ -131,11 +136,18 @@ class LibraryNotifier extends Notifier<LibraryState> {
   }
 
   void markEpisodesUpTo(MediaTitle title, int season, int episode) {
-    final s = title.seasons.firstWhere((x) => x.number == season);
-    setEpisodes(title, season, [
-      for (final e in s.episodes)
-        if (e.number <= episode) e.number,
-    ], true);
+    final p = _of(title.id);
+    final keys = {
+      for (final r in title.episodesBefore(season, episode))
+        TitleProgress.key(r.season.number, r.episode.number),
+      TitleProgress.key(season, episode),
+    };
+    final rp = p.resume;
+    final clear = rp != null &&
+        rp.season != null &&
+        rp.episode != null &&
+        keys.contains(TitleProgress.key(rp.season!, rp.episode!));
+    _apply([p.copyWith(episodes: {...p.episodes, ...keys}, clearResume: clear)]);
   }
 
   EpisodeRef? markNext(MediaTitle title) {
@@ -187,6 +199,10 @@ class LibraryNotifier extends Notifier<LibraryState> {
 
   void setDropped(String id, bool dropped) {
     _apply([_of(id).copyWith(dropped: dropped)]);
+  }
+
+  void setRating(String id, int rating) {
+    _apply([_of(id).copyWith(rating: rating)], undoable: false);
   }
 
   int cycleRating(String id) {

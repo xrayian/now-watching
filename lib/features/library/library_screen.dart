@@ -5,13 +5,17 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/palette.dart';
 import '../../app/theme.dart';
+import '../../domain/media_title.dart';
 import '../../state/core_providers.dart';
 import '../../state/library_notifier.dart';
 import '../../state/settings_notifier.dart';
 import '../../widgets/choice_chips.dart';
-import '../../widgets/poster_card.dart';
+import '../../widgets/motion.dart';
+import '../../widgets/nav_space.dart';
+import '../../widgets/poster_art.dart';
 import '../../widgets/states.dart';
 import '../../widgets/title_row.dart';
+import '../shell/tab_reselect.dart';
 import 'library_providers.dart';
 
 class LibraryScreen extends ConsumerWidget {
@@ -19,10 +23,9 @@ class LibraryScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    listenScrollToTop(ref, context, 3);
     final view = ref.watch(libraryViewProvider);
     final segment = ref.watch(librarySegmentProvider);
-    final user = ref.watch(authStateProvider).value;
-    final text = Theme.of(context).textTheme;
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -30,35 +33,26 @@ class LibraryScreen extends ConsumerWidget {
           value: view,
           onRetry: () => ref.invalidate(libraryViewProvider),
           builder: (data) {
-            final list = data.segments[segment]!;
             return CustomScrollView(
               slivers: [
+                const SliverToBoxAdapter(child: _ProfileHeader()),
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                  sliver: SliverList.list(
-                    children: [
-                      Text('Your library', style: AppTheme.display(28)),
-                      if (user != null) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          user.isGuest ? 'Saved on this phone' : (user.email ?? user.name),
-                          style: text.bodySmall?.copyWith(color: Palette.textMuted),
-                        ),
+                  sliver: SliverToBoxAdapter(
+                    child: Row(
+                      children: [
+                        _Stat(value: data.titlesWatched, label: 'Titles'),
+                        const SizedBox(width: 8),
+                        _Stat(value: data.episodesWatched, label: 'Episodes'),
+                        const SizedBox(width: 8),
+                        _Stat(value: data.hoursWatched, label: 'Hours'),
                       ],
-                      const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          _Stat(value: '${data.titlesWatched}', label: 'Titles watched'),
-                          _Stat(value: '${data.episodesWatched}', label: 'Episodes'),
-                          _Stat(value: '${data.hoursWatched}', label: 'Hours'),
-                        ],
-                      ),
-                    ],
+                    ),
                   ),
                 ),
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.only(top: 16),
+                    padding: const EdgeInsets.only(top: 12),
                     child: UnderlineTabs<LibrarySegment>(
                       options: [
                         for (final s in LibrarySegment.values)
@@ -69,25 +63,18 @@ class LibraryScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
-                if (list.isEmpty)
-                  SliverToBoxAdapter(child: _EmptySegment(segment: segment))
+                if (segment == LibrarySegment.watched)
+                  const _Diary()
                 else
-                  SliverList.builder(
-                    itemCount: list.length,
-                    itemBuilder: (_, i) => TitleRow(
-                      title: list[i],
-                      trailing: segment == LibrarySegment.dropped
-                          ? TextButton(
-                              onPressed: () => ref
-                                  .read(libraryProvider.notifier)
-                                  .setDropped(list[i].id, false),
-                              child: const Text('Restore'),
-                            )
-                          : null,
+                  SliverToBoxAdapter(
+                    child: FadeThrough(
+                      child: KeyedSubtree(
+                        key: ValueKey(segment),
+                        child: _SegmentList(segment: segment, titles: data.segments[segment]!),
+                      ),
                     ),
                   ),
-                const SliverToBoxAdapter(child: _SettingsSection()),
-                const SliverToBoxAdapter(child: SizedBox(height: 32)),
+                const NavSpacer(),
               ],
             );
           },
@@ -97,10 +84,83 @@ class LibraryScreen extends ConsumerWidget {
   }
 }
 
+class _ProfileHeader extends ConsumerWidget {
+  const _ProfileHeader();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(authStateProvider).value;
+    final name = user?.name.trim() ?? '';
+    final initial = name.isEmpty ? '?' : name.characters.first.toUpperCase();
+    final sub = user == null
+        ? ''
+        : user.isGuest
+            ? 'Saved on this phone'
+            : (user.email ?? '');
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 4, 0),
+      child: Row(
+        children: [
+          Container(
+            width: 56,
+            height: 56,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Palette.accent, Palette.accentDeep],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(initial, style: AppTheme.display(24).copyWith(color: Palette.accentInk)),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name.isEmpty ? 'Your library' : name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTheme.display(24),
+                ),
+                if (sub.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    sub,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: 'Settings',
+            iconSize: 22,
+            icon: const Icon(LucideIcons.settings),
+            onPressed: () => showModalBottomSheet<void>(
+              context: context,
+              isScrollControlled: true,
+              useSafeArea: true,
+              showDragHandle: true,
+              backgroundColor: Palette.surface,
+              builder: (_) => const _SettingsSheet(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _Stat extends StatelessWidget {
   const _Stat({required this.value, required this.label});
 
-  final String value;
+  final int value;
   final String label;
 
   @override
@@ -109,15 +169,282 @@ class _Stat extends StatelessWidget {
       child: Semantics(
         label: '$value $label',
         excludeSemantics: true,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(value, style: AppTheme.display(26).copyWith(color: Palette.accent)),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Palette.textMuted),
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Palette.surface,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TweenAnimationBuilder<double>(
+                tween: Tween(end: value.toDouble()),
+                duration: Motion.of(context, const Duration(milliseconds: 700)),
+                curve: Motion.decelerate,
+                builder: (_, v, _) => Text(
+                  '${v.round()}',
+                  style: AppTheme.display(22).copyWith(color: Palette.accent),
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(label, style: Theme.of(context).textTheme.bodySmall),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SegmentList extends ConsumerWidget {
+  const _SegmentList({required this.segment, required this.titles});
+
+  final LibrarySegment segment;
+  final List<MediaTitle> titles;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (titles.isEmpty) return _EmptySegment(segment: segment);
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Column(
+        children: [
+          for (final (i, t) in titles.indexed)
+            FadeSlideIn(
+              delay: Duration(milliseconds: 25 * i.clamp(0, 10)),
+              offset: 10,
+              child: TitleRow(
+                title: t,
+                trailing: segment == LibrarySegment.dropped
+                    ? TextButton(
+                        onPressed: () => ref.read(libraryProvider.notifier).setDropped(t.id, false),
+                        child: const Text('Restore'),
+                      )
+                    : null,
+              ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Diary extends ConsumerWidget {
+  const _Diary();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final diary = ref.watch(watchDiaryProvider);
+    final filter = ref.watch(diaryFilterProvider);
+    final data = diary.value;
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: ChoiceRow<DiaryFilter>(
+              options: [for (final f in DiaryFilter.values) (f, f.label)],
+              selected: filter,
+              onSelected: ref.read(diaryFilterProvider.notifier).select,
+            ),
+          ),
+        ),
+        if (data == null)
+          const SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.all(16),
+              child: LoadingBox(height: 160, radius: 8),
+            ),
+          )
+        else if (data.isEmpty)
+          const SliverToBoxAdapter(child: _EmptySegment(segment: LibrarySegment.watched))
+        else ...[
+          SliverToBoxAdapter(child: _DiaryPulse(diary: data)),
+          for (final month in data.months) ...[
+            SliverToBoxAdapter(child: _MonthHeader(month: month)),
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              sliver: SliverGrid.builder(
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 3,
+                  mainAxisSpacing: 8,
+                  crossAxisSpacing: 8,
+                  childAspectRatio: 108 / 158,
+                ),
+                itemCount: month.entries.length,
+                itemBuilder: (_, i) => FadeSlideIn(
+                  delay: Duration(milliseconds: 30 * i.clamp(0, 9)),
+                  offset: 10,
+                  child: _DiaryPoster(entry: month.entries[i]),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ],
+    );
+  }
+}
+
+const _months = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+class _DiaryPulse extends StatelessWidget {
+  const _DiaryPulse({required this.diary});
+
+  final WatchDiary diary;
+
+  @override
+  Widget build(BuildContext context) {
+    final peak = diary.recent.fold(1, (m, r) => r.count > m ? r.count : m);
+    final thisMonth = diary.recent.last.count;
+    final duration = Motion.of(context, const Duration(milliseconds: 600));
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+      decoration: BoxDecoration(
+        color: Palette.surface,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  thisMonth == 1 ? '1 finished this month' : '$thisMonth finished this month',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  diary.topGenre == null ? 'Last six months' : 'Mostly ${diary.topGenre}',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+          SizedBox(
+            height: 56,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                for (final (i, r) in diary.recent.indexed)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 6),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        TweenAnimationBuilder<double>(
+                          tween: Tween(end: r.count / peak),
+                          duration: duration,
+                          curve: Motion.decelerate,
+                          builder: (_, v, _) => Container(
+                            width: 12,
+                            height: 4 + 34 * v,
+                            decoration: BoxDecoration(
+                              color: i == diary.recent.length - 1 ? Palette.accent : Palette.track,
+                              borderRadius: BorderRadius.circular(3),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          _months[r.month.month - 1].substring(0, 1),
+                          style: const TextStyle(fontSize: 10, color: Palette.textFaint),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MonthHeader extends StatelessWidget {
+  const _MonthHeader({required this.month});
+
+  final DiaryMonth month;
+
+  @override
+  Widget build(BuildContext context) {
+    final m = month.month;
+    final now = DateTime.now();
+    final label = m == null
+        ? 'Earlier'
+        : m.year == now.year
+            ? _months[m.month - 1]
+            : '${_months[m.month - 1]} ${m.year}';
+    final hours = month.minutes ~/ 60;
+    final bits = [
+      month.entries.length == 1 ? '1 title' : '${month.entries.length} titles',
+      if (month.episodes > 0) '${month.episodes} ep',
+      if (hours > 0) '$hours h',
+    ].join(' · ');
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(label, style: AppTheme.display(18)),
+            ),
+          ),
+          Text(bits, style: Theme.of(context).textTheme.bodySmall),
+        ],
+      ),
+    );
+  }
+}
+
+class _DiaryPoster extends StatelessWidget {
+  const _DiaryPoster({required this.entry});
+
+  final DiaryEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = entry.title;
+    return Semantics(
+      button: true,
+      label: [t.label, if (entry.liked) 'liked', if (entry.disliked) 'not for me'].join(', '),
+      excludeSemantics: true,
+      child: Pressable(
+        onTap: () => context.push('/title/${t.id}'),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            PosterArt(title: t),
+            if (entry.liked || entry.disliked)
+              Positioned(
+                top: 6,
+                right: 6,
+                child: Container(
+                  width: 22,
+                  height: 22,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: entry.liked ? Palette.accent : const Color(0xCC000000),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    entry.liked ? LucideIcons.thumbsUp : LucideIcons.thumbsDown,
+                    size: 12,
+                    color: entry.liked ? Palette.accentInk : Palette.text,
+                  ),
+                ),
+              ),
           ],
         ),
       ),
@@ -132,21 +459,21 @@ class _EmptySegment extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (title, body) = switch (segment) {
-      LibrarySegment.watching => ('Nothing in progress', 'Shows and films you’ve started show up here.'),
-      LibrarySegment.watched => ('Nothing marked yet', 'Mark a show or film as watched and it lands here.'),
-      LibrarySegment.saved => ('Your list is empty', 'Save titles you want to watch later.'),
-      LibrarySegment.dropped => ('Nothing dropped', 'Shows you stop watching go here, out of your picks.'),
+    final (icon, title, body) = switch (segment) {
+      LibrarySegment.watching => (LucideIcons.play, 'Nothing in progress', 'Shows and films you’ve started show up here.'),
+      LibrarySegment.watched => (LucideIcons.calendarCheck, 'Your diary is empty', 'Finish a show or film and it lands here, by month.'),
+      LibrarySegment.saved => (LucideIcons.bookmarkPlus, 'Nothing planned yet', 'Tap Planned on any title to line it up for later.'),
+      LibrarySegment.dropped => (LucideIcons.archive, 'Nothing dropped', 'Shows you stop watching go here, out of your picks.'),
     };
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 24),
-      child: MessageState(icon: LucideIcons.archive, title: title, body: body),
+      padding: const EdgeInsets.symmetric(vertical: 32),
+      child: MessageState(icon: icon, title: title, body: body),
     );
   }
 }
 
-class _SettingsSection extends ConsumerWidget {
-  const _SettingsSection();
+class _SettingsSheet extends ConsumerWidget {
+  const _SettingsSheet();
 
   Future<void> _confirmSignOut(BuildContext context, WidgetRef ref) async {
     final guest = ref.read(authStateProvider).value?.isGuest ?? false;
@@ -167,6 +494,7 @@ class _SettingsSection extends ConsumerWidget {
     );
     if (ok ?? false) {
       await ref.read(libraryProvider.notifier).flush();
+      if (context.mounted) Navigator.of(context).pop();
       await ref.read(authRepositoryProvider).signOut();
     }
   }
@@ -175,49 +503,57 @@ class _SettingsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
     final notifier = ref.read(settingsProvider.notifier);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SectionHeading('Settings'),
-        SwitchListTile(
-          secondary: const Icon(LucideIcons.eyeOff, size: 22),
-          title: const Text('Hide spoilers'),
-          subtitle: const Text('Blur episode details you haven’t reached'),
-          value: settings.hideSpoilers,
-          onChanged: notifier.setHideSpoilers,
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Text('Settings', style: AppTheme.display(24)),
+            ),
+            SwitchListTile(
+              secondary: const Icon(LucideIcons.eyeOff, size: 22),
+              title: const Text('Hide spoilers'),
+              subtitle: const Text('Blur episode details you haven’t reached'),
+              value: settings.hideSpoilers,
+              onChanged: notifier.setHideSpoilers,
+            ),
+            if (settings.dismissed.isNotEmpty)
+              ListTile(
+                leading: const Icon(LucideIcons.rotateCcw, size: 22),
+                title: const Text('Bring back hidden picks'),
+                subtitle: Text('${settings.dismissed.length} marked “Not for me”'),
+                onTap: notifier.clearDismissed,
+              ),
+            ListTile(
+              leading: const Icon(LucideIcons.gitCompareArrows, size: 22),
+              title: const Text('Sync and import'),
+              trailing: const Icon(LucideIcons.chevronRight, size: 20),
+              onTap: () {
+                Navigator.of(context).pop();
+                context.push('/sync');
+              },
+            ),
+            ListTile(
+              leading: const Icon(LucideIcons.scrollText, size: 22),
+              title: const Text('Licences'),
+              trailing: const Icon(LucideIcons.chevronRight, size: 20),
+              onTap: () {
+                Navigator.of(context).pop();
+                context.push('/licences');
+              },
+            ),
+            ListTile(
+              leading: const Icon(LucideIcons.logOut, size: 22, color: Palette.danger),
+              title: const Text('Sign out', style: TextStyle(color: Palette.danger)),
+              onTap: () => _confirmSignOut(context, ref),
+            ),
+            const SizedBox(height: 8),
+          ],
         ),
-        SwitchListTile(
-          secondary: const Icon(LucideIcons.bell, size: 22),
-          title: const Text('New episode alerts'),
-          subtitle: const Text('For shows you’re watching'),
-          value: settings.newEpisodeAlerts,
-          onChanged: notifier.setAlerts,
-        ),
-        if (settings.dismissed.isNotEmpty)
-          ListTile(
-            leading: const Icon(LucideIcons.rotateCcw, size: 22),
-            title: const Text('Bring back hidden picks'),
-            subtitle: Text('${settings.dismissed.length} marked “Not for me”'),
-            onTap: notifier.clearDismissed,
-          ),
-        ListTile(
-          leading: const Icon(LucideIcons.gitCompareArrows, size: 22),
-          title: const Text('Sync and import'),
-          trailing: const Icon(LucideIcons.chevronRight, size: 20),
-          onTap: () => context.push('/sync'),
-        ),
-        ListTile(
-          leading: const Icon(LucideIcons.scrollText, size: 22),
-          title: const Text('Licences'),
-          trailing: const Icon(LucideIcons.chevronRight, size: 20),
-          onTap: () => context.push('/licences'),
-        ),
-        ListTile(
-          leading: const Icon(LucideIcons.logOut, size: 22, color: Palette.danger),
-          title: const Text('Sign out', style: TextStyle(color: Palette.danger)),
-          onTap: () => _confirmSignOut(context, ref),
-        ),
-      ],
+      ),
     );
   }
 }

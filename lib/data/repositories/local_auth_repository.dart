@@ -38,6 +38,10 @@ class LocalAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> sendPasswordReset(String email) =>
+      throw const AuthFailure('Accounts aren’t available in this build.');
+
+  @override
   Future<void> signOut() async {
     await _prefs.remove(_key);
     _changes.add(null);
