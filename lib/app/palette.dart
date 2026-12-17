@@ -42,6 +42,7 @@ class AccentScheme {
   final Color ink;
 
   static const all = [
+    AccentScheme('mud', 'Burnt mud', Color(0xFFC0583A), Color(0xFFE59A80), Color(0xFF6E2A16), Color(0xFFFFF1E6)),
     AccentScheme('grass', 'Grass', Color(0xFF6BCB55), Color(0xFFA8E293), Color(0xFF2F6B24), Color(0xFF0B1A06)),
     AccentScheme('mint', 'Mint', Color(0xFF3DD6C0), Color(0xFF9BEDE1), Color(0xFF136B60), Color(0xFF04201C)),
     AccentScheme('sky', 'Sky', Color(0xFF4DA3FF), Color(0xFFA6CFFF), Color(0xFF1A4F8A), Color(0xFF04172E)),
