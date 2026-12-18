@@ -80,35 +80,6 @@ class Franchise {
   int get films => items.where((i) => i.startsWith('movie:')).length;
   int get series => items.length - films;
 
-  Franchise mergedWith(Franchise curated) {
-    bool prefix(List<String> list) {
-      if (list.length > items.length) return false;
-      for (var i = 0; i < list.length; i++) {
-        if (items[i] != list[i]) return false;
-      }
-      return true;
-    }
-
-    return Franchise(
-      id: id,
-      name: name,
-      subtitle: subtitle.isEmpty ? curated.subtitle : subtitle,
-      palette: curated.palette,
-      items: items,
-      storyOrder: curated.hasStoryOrder
-          ? [...curated.storyOrder.where(items.contains), ...items.where((i) => !curated.storyOrder.contains(i))]
-          : storyOrder,
-      phases: prefix(curated.items) ? curated.phases : phases,
-      popularity: popularity,
-      rank: rank,
-      genres: genres,
-      poster: poster,
-      backdrop: backdrop,
-      anime: anime || curated.anime,
-      years: years,
-    );
-  }
-
   bool get hasStoryOrder => storyOrder.isNotEmpty;
 
   List<String> phaseItems(FranchisePhase phase) =>

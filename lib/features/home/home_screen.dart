@@ -681,6 +681,18 @@ class _FranchiseHub extends ConsumerWidget {
     final popular = ref.watch(popularFranchisesProvider).value ?? const [];
     if (all.isLoading && !all.hasValue) return const _LoadingRow();
     final count = all.value?.length ?? 0;
+    if (count == 0) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 24),
+        child: MessageState(
+          icon: LucideIcons.layers,
+          title: 'Franchises aren’t loading',
+          body: 'Check your connection and try again.',
+          actionLabel: 'Try again',
+          onAction: () => ref.invalidate(franchisesProvider),
+        ),
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
