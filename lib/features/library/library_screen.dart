@@ -19,14 +19,59 @@ import '../../widgets/title_row.dart';
 import '../../widgets/user_avatar.dart';
 import '../shell/tab_reselect.dart';
 import '../update/update_sheet.dart';
+import 'fact_carousel.dart';
 import 'library_providers.dart';
+import 'library_stats.dart';
 
-class LibraryScreen extends ConsumerWidget {
+class LibraryScreen extends ConsumerStatefulWidget {
   const LibraryScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<LibraryScreen> createState() => _LibraryScreenState();
+}
+
+class _LibraryScreenState extends ConsumerState<LibraryScreen> with SingleTickerProviderStateMixin {
+  late final TabController _tabs;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabs = TabController(
+      length: LibrarySegment.values.length,
+      vsync: this,
+      initialIndex: ref.read(librarySegmentProvider).index,
+    );
+    _tabs.animation!.addListener(_followSwipe);
+  }
+
+  @override
+  void dispose() {
+    _tabs.animation?.removeListener(_followSwipe);
+    _tabs.dispose();
+    super.dispose();
+  }
+
+  int get _settled => _tabs.animation!.value.round().clamp(0, LibrarySegment.values.length - 1);
+
+  void _followSwipe() {
+    if (_tabs.indexIsChanging) return;
+    final segment = LibrarySegment.values[_settled];
+    if (ref.read(librarySegmentProvider) == segment) return;
+    HapticFeedback.selectionClick();
+    ref.read(librarySegmentProvider.notifier).select(segment);
+  }
+
+  void _select(LibrarySegment segment) {
+    _tabs.animateTo(segment.index);
+    ref.read(librarySegmentProvider.notifier).select(segment);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     listenScrollToTop(ref, context, 3);
+    ref.listen(librarySegmentProvider, (_, segment) {
+      if (!_tabs.indexIsChanging && _settled != segment.index) _tabs.animateTo(segment.index);
+    });
     final view = ref.watch(libraryViewProvider);
     final segment = ref.watch(librarySegmentProvider);
     final tabsHeight = 52 + (MediaQuery.textScalerOf(context).scale(14) - 14).clamp(0.0, 20.0) * 1.5;
@@ -36,29 +81,30 @@ class LibraryScreen extends ConsumerWidget {
         child: AsyncView(
           value: view,
           onRetry: () => ref.invalidate(libraryViewProvider),
-          builder: (data) {
-            return CustomScrollView(
-              slivers: [
-                const SliverToBoxAdapter(child: _ProfileHeader()),
-                SliverPadding(
+          builder: (data) => NestedScrollView(
+            headerSliverBuilder: (context, _) => [
+              const SliverToBoxAdapter(child: _ProfileHeader()),
+              SliverToBoxAdapter(
+                child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                  sliver: SliverToBoxAdapter(
-                    child: Row(
-                      children: [
-                        _Stat(value: data.titlesWatched, label: 'Titles'),
-                        const SizedBox(width: 8),
-                        _Stat(value: data.episodesWatched, label: 'Episodes'),
-                        const SizedBox(width: 8),
-                        _Stat(value: data.hoursWatched, label: 'Hours'),
-                      ],
-                    ),
+                  child: LibraryStats(
+                    titles: data.titlesWatched,
+                    episodes: data.episodesWatched,
+                    hours: data.hoursWatched,
                   ),
                 ),
-                const SliverToBoxAdapter(child: SizedBox(height: 8)),
-                SliverAppBar(
+              ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 12, bottom: 8),
+                  child: FactCarousel(facts: data.facts),
+                ),
+              ),
+              SliverOverlapAbsorber(
+                handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
+                sliver: SliverAppBar(
                   primary: false,
-                  floating: true,
-                  snap: true,
+                  pinned: true,
                   automaticallyImplyLeading: false,
                   toolbarHeight: 0,
                   backgroundColor: Palette.black,
@@ -76,29 +122,56 @@ class LibraryScreen extends ConsumerWidget {
                               (s, '${s.label} ${data.segments[s]!.length}'),
                           ],
                           selected: segment,
-                          onSelected: ref.read(librarySegmentProvider.notifier).select,
+                          onSelected: _select,
                         ),
                       ),
                     ),
                   ),
                 ),
-                if (segment == LibrarySegment.watched)
-                  const _Diary()
-                else
-                  SliverToBoxAdapter(
-                    child: FadeThrough(
-                      child: KeyedSubtree(
-                        key: ValueKey(segment),
-                        child: _SegmentList(segment: segment, titles: data.segments[segment]!),
-                      ),
-                    ),
-                  ),
-                const NavSpacer(),
+              ),
+            ],
+            body: TabBarView(
+              controller: _tabs,
+              children: [
+                for (final s in LibrarySegment.values)
+                  _SegmentPage(segment: s, titles: data.segments[s]!),
               ],
-            );
-          },
+            ),
+          ),
         ),
       ),
+    );
+  }
+}
+
+class _SegmentPage extends StatefulWidget {
+  const _SegmentPage({required this.segment, required this.titles});
+
+  final LibrarySegment segment;
+  final List<MediaTitle> titles;
+
+  @override
+  State<_SegmentPage> createState() => _SegmentPageState();
+}
+
+class _SegmentPageState extends State<_SegmentPage> with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return CustomScrollView(
+      key: PageStorageKey<LibrarySegment>(widget.segment),
+      primary: true,
+      slivers: [
+        SliverOverlapInjector(handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context)),
+        if (widget.segment == LibrarySegment.watched)
+          const _Diary()
+        else
+          _SegmentList(segment: widget.segment, titles: widget.titles),
+        const NavSpacer(),
+      ],
     );
   }
 }
@@ -188,46 +261,6 @@ class _ProfileHeader extends ConsumerWidget {
   }
 }
 
-class _Stat extends StatelessWidget {
-  const _Stat({required this.value, required this.label});
-
-  final int value;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Semantics(
-        label: '$value $label',
-        excludeSemantics: true,
-        child: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: Palette.surface,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TweenAnimationBuilder<double>(
-                tween: Tween(end: value.toDouble()),
-                duration: Motion.of(context, const Duration(milliseconds: 700)),
-                curve: Motion.decelerate,
-                builder: (_, v, _) => Text(
-                  '${v.round()}',
-                  style: AppTheme.display(22).copyWith(color: Palette.accent),
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(label, style: Theme.of(context).textTheme.bodySmall),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _SegmentList extends ConsumerWidget {
   const _SegmentList({required this.segment, required this.titles});
 
@@ -236,26 +269,24 @@ class _SegmentList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (titles.isEmpty) return _EmptySegment(segment: segment);
-    return Padding(
+    if (titles.isEmpty) return SliverToBoxAdapter(child: _EmptySegment(segment: segment));
+    return SliverPadding(
       padding: const EdgeInsets.only(top: 8),
-      child: Column(
-        children: [
-          for (final (i, t) in titles.indexed)
-            FadeSlideIn(
-              delay: Duration(milliseconds: 25 * i.clamp(0, 10)),
-              offset: 10,
-              child: TitleRow(
-                title: t,
-                trailing: segment == LibrarySegment.dropped
-                    ? TextButton(
-                        onPressed: () => ref.read(libraryProvider.notifier).setDropped(t.id, false),
-                        child: const Text('Restore'),
-                      )
-                    : null,
-              ),
-            ),
-        ],
+      sliver: SliverList.builder(
+        itemCount: titles.length,
+        itemBuilder: (_, i) => FadeSlideIn(
+          delay: Duration(milliseconds: 25 * i.clamp(0, 10)),
+          offset: 10,
+          child: TitleRow(
+            title: titles[i],
+            trailing: segment == LibrarySegment.dropped
+                ? TextButton(
+                    onPressed: () => ref.read(libraryProvider.notifier).setDropped(titles[i].id, false),
+                    child: const Text('Restore'),
+                  )
+                : null,
+          ),
+        ),
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/media_title.dart';
 import '../../domain/progress.dart';
 import '../../domain/title_progress.dart';
+import '../../domain/watch_facts.dart';
 import '../../state/catalog_providers.dart';
 import '../../state/library_notifier.dart';
 
@@ -34,12 +35,14 @@ class LibraryView {
     required this.titlesWatched,
     required this.episodesWatched,
     required this.hoursWatched,
+    required this.facts,
   });
 
   final Map<LibrarySegment, List<MediaTitle>> segments;
   final int titlesWatched;
   final int episodesWatched;
   final int hoursWatched;
+  final List<WatchFact> facts;
 }
 
 final libraryViewProvider = FutureProvider<LibraryView>((ref) async {
@@ -72,6 +75,7 @@ final libraryViewProvider = FutureProvider<LibraryView>((ref) async {
     titlesWatched: watchedTitles,
     episodesWatched: episodes,
     hoursWatched: minutes ~/ 60,
+    facts: watchFacts(titles, entries.values),
   );
 });
 
