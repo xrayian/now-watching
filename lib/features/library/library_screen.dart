@@ -313,70 +313,82 @@ class _DiaryPulse extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final peak = diary.recent.fold(1, (m, r) => r.count > m ? r.count : m);
-    final thisMonth = diary.recent.last.count;
+    final peak = diary.genres.fold(1, (m, g) => g.count > m ? g.count : m);
     final duration = Motion.of(context, const Duration(milliseconds: 600));
+    final text = Theme.of(context).textTheme;
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
       decoration: BoxDecoration(
         color: Palette.surface,
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  thisMonth == 1 ? '1 finished this month' : '$thisMonth finished this month',
-                  style: Theme.of(context).textTheme.titleSmall,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  diary.topGenre == null ? 'Last six months' : 'Mostly ${diary.topGenre}',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ],
-            ),
+          Text(
+            diary.total == 1 ? '1 title watched' : '${diary.total} titles watched',
+            style: text.titleSmall,
           ),
-          SizedBox(
-            height: 56,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                for (final (i, r) in diary.recent.indexed)
-                  Padding(
-                    padding: const EdgeInsets.only(left: 6),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        TweenAnimationBuilder<double>(
-                          tween: Tween(end: r.count / peak),
-                          duration: duration,
-                          curve: Motion.decelerate,
-                          builder: (_, v, _) => Container(
-                            width: 12,
-                            height: 4 + 34 * v,
-                            decoration: BoxDecoration(
-                              color: i == diary.recent.length - 1 ? Palette.accent : Palette.track,
-                              borderRadius: BorderRadius.circular(3),
+          const SizedBox(height: 4),
+          Text(
+            diary.topGenre == null ? 'Your genres show up here' : 'Mostly ${diary.topGenre}',
+            style: text.bodySmall,
+          ),
+          if (diary.genres.isNotEmpty) const SizedBox(height: 14),
+          for (final (i, g) in diary.genres.indexed)
+            Padding(
+              padding: EdgeInsets.only(top: i == 0 ? 0 : 10),
+              child: Semantics(
+                label: '${g.name}, ${g.count} watched',
+                excludeSemantics: true,
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 96,
+                      child: Text(
+                        g.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: i == 0 ? Palette.text : Palette.textSecondary,
+                          fontWeight: i == 0 ? FontWeight.w600 : FontWeight.w400,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder: (_, box) => Align(
+                          alignment: Alignment.centerLeft,
+                          child: TweenAnimationBuilder<double>(
+                            tween: Tween(end: g.count / peak),
+                            duration: duration,
+                            curve: Motion.decelerate,
+                            builder: (_, v, _) => Container(
+                              width: 6 + (box.maxWidth - 6) * v,
+                              height: 10,
+                              decoration: BoxDecoration(
+                                color: i == 0 ? Palette.accent : Palette.track,
+                                borderRadius: BorderRadius.circular(5),
+                              ),
                             ),
                           ),
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          _months[r.month.month - 1].substring(0, 1),
-                          style: const TextStyle(fontSize: 10, color: Palette.textFaint),
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
-              ],
+                    SizedBox(
+                      width: 32,
+                      child: Text(
+                        '${g.count}',
+                        textAlign: TextAlign.right,
+                        style: const TextStyle(fontSize: 12, color: Palette.textMuted),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
-          ),
         ],
       ),
     );
