@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/stores/library_store.dart';
+import '../domain/person.dart';
 import '../domain/user_settings.dart';
 import 'core_providers.dart';
 
@@ -47,6 +48,14 @@ class SettingsNotifier extends Notifier<UserSettings> {
   void setAvatar(String avatar) => _save(state.copyWith(avatar: avatar));
 
   void setSyncRule(SyncRule rule) => _save(state.copyWith(syncRule: rule));
+
+  void becomeFan(FollowedPerson person) => _save(
+    state.copyWith(fans: [person, ...state.fans.where((f) => f.id != person.id)]),
+  );
+
+  void stopBeingFan(int personId) => _save(
+    state.copyWith(fans: state.fans.where((f) => f.id != personId).toList()),
+  );
 
   void addRecentSearch(String query) {
     final q = query.trim().toLowerCase();

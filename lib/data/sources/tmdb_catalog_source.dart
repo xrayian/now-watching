@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../../domain/media_title.dart';
+import '../../domain/person.dart';
 import '../../domain/search_rank.dart';
 import '../../domain/shelf.dart';
 import '../cache/disk_cache.dart';
@@ -35,6 +36,8 @@ class TmdbCatalogSource implements CatalogSource {
   final DiskCache _cache;
   final _summaries = <String, MediaTitle>{};
   final _details = <String, MediaTitle>{};
+  final _credits = <String, List<CreditPerson>>{};
+  final _people = <int, Person>{};
   DateTime? _listsRefreshedAt;
 
   void refreshLists() => _listsRefreshedAt = DateTime.now();
@@ -119,13 +122,118 @@ class TmdbCatalogSource implements CatalogSource {
     final parsed = parseId(id);
     if (parsed == null) return null;
     final (kind, number) = parsed;
+    final json = await _titleJson(kind, number);
+    final title = kind == 'tv' ? _series(id, json) : _movie(id, json);
+    _credits[id] = _creditsOf(json);
+    _summaries[id] = title;
+    return title;
+  }
+
+  Future<List<CreditPerson>> credits(String id) async {
+    final cached = _credits[id];
+    if (cached != null) return cached;
+    final parsed = parseId(id);
+    if (parsed == null) return const [];
+    final (kind, number) = parsed;
+    final json = await _titleJson(kind, number);
+    _summaries[id] ??= kind == 'tv' ? _series(id, json) : _movie(id, json);
+    return _credits[id] = _creditsOf(json);
+  }
+
+  Future<Map<String, dynamic>> _titleJson(String kind, int number) {
     final extras = kind == 'tv'
         ? 'credits,recommendations,content_ratings,external_ids'
         : 'credits,recommendations,release_dates';
-    final json = await _get('/$kind/$number', {'append_to_response': extras});
-    final title = kind == 'tv' ? _series(id, json) : _movie(id, json);
-    _summaries[id] = title;
-    return title;
+    return _get('/$kind/$number', {'append_to_response': extras});
+  }
+
+  Future<Person> person(int id) async {
+    final cached = _people[id];
+    if (cached != null) return cached;
+    final json = await _get('/person/$id', {'append_to_response': 'combined_credits'});
+    final person = _person(id, json);
+    _people[id] = person;
+    return person;
+  }
+
+  static List<CreditPerson> _creditsOf(Map<String, dynamic> m) {
+    final credits = (m['credits'] as Map<String, dynamic>?) ?? const {};
+    final out = <CreditPerson>[];
+    final seen = <int>{};
+    void add(Object? raw, CreditRole role, String part) {
+      if (raw is! Map<String, dynamic>) return;
+      final id = (raw['id'] as num?)?.toInt();
+      final name = (raw['name'] as String?)?.trim() ?? '';
+      if (id == null || name.isEmpty || !seen.add(id)) return;
+      out.add(
+        CreditPerson(
+          id: id,
+          name: name,
+          role: role,
+          part: part,
+          photo: _image(raw['profile_path'], 'w185'),
+        ),
+      );
+    }
+
+    for (final c in (m['created_by'] as List<dynamic>?) ?? const []) {
+      add(c, CreditRole.creator, 'Creator');
+    }
+    for (final c in (credits['crew'] as List<dynamic>?) ?? const []) {
+      if (c is Map<String, dynamic> && c['job'] == 'Director') {
+        add(c, CreditRole.director, 'Director');
+      }
+    }
+    for (final c in ((credits['cast'] as List<dynamic>?) ?? const []).take(20)) {
+      final character = c is Map<String, dynamic> ? (c['character'] as String?)?.trim() : null;
+      add(c, CreditRole.cast, character ?? '');
+    }
+    return out;
+  }
+
+  Person _person(int id, Map<String, dynamic> m) {
+    final credits = (m['combined_credits'] as Map<String, dynamic>?) ?? const {};
+    final works = <PersonWork>[];
+    void add(Object? raw, String department, String role) {
+      if (raw is! Map<String, dynamic>) return;
+      final type = raw['media_type'] as String?;
+      if (type != 'tv' && type != 'movie') return;
+      if (raw['poster_path'] == null && raw['backdrop_path'] == null) return;
+      final titleId = '$type:${raw['id']}';
+      works.add(
+        PersonWork(
+          title: _summaries[titleId] ?? _lite(titleId, type!, raw),
+          department: department,
+          role: role.trim(),
+          genreIds: [
+            for (final g in (raw['genre_ids'] as List<dynamic>?) ?? const [])
+              if (g is num) g.toInt(),
+          ],
+          episodes: (raw['episode_count'] as num?)?.toInt() ?? 0,
+          popularity: (raw['popularity'] as num?)?.toDouble() ?? 0,
+        ),
+      );
+    }
+
+    for (final c in (credits['cast'] as List<dynamic>?) ?? const []) {
+      add(c, 'Acting', c is Map<String, dynamic> ? (c['character'] as String?) ?? '' : '');
+    }
+    for (final c in (credits['crew'] as List<dynamic>?) ?? const []) {
+      if (c is! Map<String, dynamic>) continue;
+      add(c, (c['department'] as String?) ?? '', (c['job'] as String?) ?? '');
+    }
+    String? text(Object? value) => value is String && value.trim().isNotEmpty ? value.trim() : null;
+    return Person(
+      id: id,
+      name: text(m['name']) ?? 'Unknown',
+      department: text(m['known_for_department']) ?? '',
+      biography: text(m['biography']) ?? '',
+      photo: _image(m['profile_path'], 'h632'),
+      born: text(m['birthday']),
+      died: text(m['deathday']),
+      birthplace: text(m['place_of_birth']),
+      works: works,
+    );
   }
 
   @override

@@ -1,3 +1,5 @@
+import 'person.dart';
+
 enum SyncRule { furthest, ask, appWins }
 
 class UserSettings {
@@ -10,6 +12,7 @@ class UserSettings {
     this.syncRule = SyncRule.furthest,
     this.avatar = '',
     this.accent = '',
+    this.fans = const [],
     this.loaded = false,
   });
 
@@ -29,6 +32,10 @@ class UserSettings {
       ),
       avatar: (json['avatar'] as String?) ?? '',
       accent: (json['accent'] as String?) ?? '',
+      fans: [
+        for (final f in (json['fans'] as List<dynamic>?) ?? [])
+          if (f is Map && f['id'] is num) FollowedPerson.fromJson(Map<String, dynamic>.from(f)),
+      ],
       loaded: true,
     );
   }
@@ -41,7 +48,10 @@ class UserSettings {
   final SyncRule syncRule;
   final String avatar;
   final String accent;
+  final List<FollowedPerson> fans;
   final bool loaded;
+
+  bool isFanOf(int personId) => fans.any((f) => f.id == personId);
 
   UserSettings copyWith({
     bool? hideSpoilers,
@@ -52,6 +62,7 @@ class UserSettings {
     SyncRule? syncRule,
     String? avatar,
     String? accent,
+    List<FollowedPerson>? fans,
   }) => UserSettings(
     hideSpoilers: hideSpoilers ?? this.hideSpoilers,
     newEpisodeAlerts: newEpisodeAlerts ?? this.newEpisodeAlerts,
@@ -61,6 +72,7 @@ class UserSettings {
     syncRule: syncRule ?? this.syncRule,
     avatar: avatar ?? this.avatar,
     accent: accent ?? this.accent,
+    fans: fans ?? this.fans,
     loaded: true,
   );
 
@@ -73,5 +85,6 @@ class UserSettings {
     'syncRule': syncRule.name,
     'avatar': avatar,
     'accent': accent,
+    'fans': [for (final f in fans) f.toJson()],
   };
 }

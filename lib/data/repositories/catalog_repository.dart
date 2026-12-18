@@ -1,6 +1,7 @@
 import '../../domain/franchise.dart';
 import '../../domain/franchise_feed.dart';
 import '../../domain/media_title.dart';
+import '../../domain/person.dart';
 import '../../domain/shelf.dart';
 import '../sources/asset_catalog_source.dart';
 import '../sources/tmdb_catalog_source.dart';
@@ -51,6 +52,22 @@ class CatalogRepository {
     } on Exception {
       return const [];
     }
+  }
+
+  Future<List<CreditPerson>> credits(String id) async {
+    final remote = tmdb;
+    if (remote == null) return const [];
+    try {
+      return await remote.credits(id);
+    } on Exception {
+      return const [];
+    }
+  }
+
+  Future<Person?> person(int id) async {
+    final remote = tmdb;
+    if (remote == null) return null;
+    return remote.person(id);
   }
 
   Future<MediaTitle?> summary(String id) =>

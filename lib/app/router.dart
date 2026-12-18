@@ -13,6 +13,7 @@ import '../features/onboarding/sign_up_screen.dart';
 import '../features/onboarding/splash_screen.dart';
 import '../features/onboarding/taste_screen.dart';
 import '../features/onboarding/welcome_screen.dart';
+import '../features/person/person_screen.dart';
 import '../features/search/search_screen.dart';
 import '../features/shell/app_shell.dart';
 import '../features/sync/import_screen.dart';
@@ -93,6 +94,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => TitleScreen(id: state.pathParameters['id']!),
       ),
       GoRoute(path: '/franchises', builder: (_, _) => const FranchisesScreen()),
+      GoRoute(
+        path: '/person/:id',
+        builder: (_, state) =>
+            PersonScreen(id: int.tryParse(state.pathParameters['id']!) ?? 0),
+      ),
       GoRoute(
         path: '/franchise/:id',
         builder: (_, state) =>
