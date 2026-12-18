@@ -51,3 +51,7 @@ Want to build it yourself or send a change? [SETUP.md](SETUP.md) covers configur
 - This product uses the TMDB API but is not endorsed or certified by TMDB.
 
 Full notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and on the app's Open source licences screen.
+
+## Licence
+
+now Watching is released under the [MIT licence](LICENSE).
