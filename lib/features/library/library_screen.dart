@@ -18,6 +18,7 @@ import '../../widgets/states.dart';
 import '../../widgets/title_row.dart';
 import '../../widgets/user_avatar.dart';
 import '../shell/tab_reselect.dart';
+import '../update/update_sheet.dart';
 import 'library_providers.dart';
 
 class LibraryScreen extends ConsumerWidget {
@@ -588,6 +589,7 @@ class _SettingsSheet extends ConsumerWidget {
                 context.push('/sync');
               },
             ),
+            const UpdateTile(),
             ListTile(
               leading: const Icon(LucideIcons.scrollText, size: 22),
               title: const Text('Licences'),
