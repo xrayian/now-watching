@@ -1,4 +1,6 @@
-# My Watch History
+<img src=".github/icon.png" width="96" alt="now Watching icon">
+
+# now Watching
 
 Track every movie, series and anime you've watched, down to the exact episode and the minute you stopped. Tick off whole franchises in one go, get picks based on what you have and haven't seen, and keep your history in sync across devices.
 

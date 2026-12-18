@@ -19,7 +19,7 @@ Future<void> main() async {
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await SystemChrome.setApplicationSwitcherDescription(
     const ApplicationSwitcherDescription(
-      label: 'My Watch History',
+      label: 'now Watching',
       primaryColor: 0xFF000000,
     ),
   );

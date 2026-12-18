@@ -66,7 +66,7 @@ class _AppState extends ConsumerState<App> {
   Widget build(BuildContext context) {
     _applyAccent(ref.watch(settingsProvider.select((s) => s.accent)));
     return MaterialApp.router(
-      title: 'My Watch History',
+      title: 'now Watching',
       debugShowCheckedModeBanner: false,
       theme: _theme,
       darkTheme: _theme,

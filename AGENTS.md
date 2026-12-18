@@ -4,7 +4,7 @@ Rules for anyone, human or agent, who changes this repository.
 
 ## Project
 
-My Watch History is a Flutter app for Android and iOS that tracks watched movies, series and anime with exact episode progress, franchise bundles, recommendations and sync. Firebase Authentication and Cloud Firestore are the backend. TMDB is the catalogue.
+now Watching is a Flutter app for Android and iOS that tracks watched movies, series and anime with exact episode progress, franchise bundles, recommendations and sync. Firebase Authentication and Cloud Firestore are the backend. TMDB is the catalogue.
 
 ## Commands
 

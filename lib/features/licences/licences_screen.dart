@@ -60,7 +60,7 @@ class LicencesScreen extends StatelessWidget {
             trailing: const Icon(LucideIcons.chevronRight, size: 20),
             onTap: () => showLicensePage(
               context: context,
-              applicationName: 'My Watch History',
+              applicationName: 'now Watching',
             ),
           ),
         ],
