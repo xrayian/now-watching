@@ -168,14 +168,17 @@ class TmdbCatalogSource implements CatalogSource {
           Episode(
             number: (e as Map<String, dynamic>)['episode_number'] as int,
             title: (e['name'] as String?) ?? 'Episode ${e['episode_number']}',
-            runtime: (e['runtime'] as int?) ?? placeholder.episodes.first.runtime,
+            runtime: (e['runtime'] as int?) ?? placeholder.episodes.firstOrNull?.runtime ?? 0,
             overview: (e['overview'] as String?) ?? '',
             still: _image(e['still_path'], 'w300'),
+            airDate: parseAirDate(e['air_date']),
           ),
       ];
       return Season(
         number: placeholder.number,
         name: (json['name'] as String?) ?? placeholder.name,
+        airDate: parseAirDate(json['air_date']) ?? placeholder.airDate,
+        plannedEpisodes: placeholder.plannedEpisodes,
         episodes: episodes.isEmpty ? placeholder.episodes : episodes,
       );
     } on Exception {
@@ -294,15 +297,25 @@ class TmdbCatalogSource implements CatalogSource {
     final runtimes = (m['episode_run_time'] as List<dynamic>?) ?? [];
     final fallbackRuntime = runtimes.isEmpty ? 0 : runtimes.first as int;
     final seasons = <Season>[];
+    final upcoming = m['next_episode_to_air'] as Map<String, dynamic>?;
+    final ended = m['status'] == 'Ended' || m['status'] == 'Canceled';
     for (final s in (m['seasons'] as List<dynamic>?) ?? []) {
       final season = s as Map<String, dynamic>;
       final number = season['season_number'] as int;
       final count = (season['episode_count'] as int?) ?? 0;
-      if (number == 0 || count == 0) continue;
+      var airDate = parseAirDate(season['air_date']);
+      if (upcoming != null && upcoming['season_number'] == number && upcoming['episode_number'] == 1) {
+        airDate ??= parseAirDate(upcoming['air_date']);
+      }
+      if (number == 0 || (count == 0 && (ended || (airDate == null && upcoming?['season_number'] != number)))) {
+        continue;
+      }
       seasons.add(
         Season(
           number: number,
           name: (season['name'] as String?) ?? 'Season $number',
+          airDate: airDate,
+          plannedEpisodes: count,
           episodes: [
             for (var e = 1; e <= count; e++)
               Episode(
@@ -317,7 +330,6 @@ class TmdbCatalogSource implements CatalogSource {
     }
     final first = _year(m['first_air_date'] as String?);
     final last = _year(m['last_air_date'] as String?);
-    final ended = m['status'] == 'Ended' || m['status'] == 'Canceled';
     final creators = [
       for (final c in (m['created_by'] as List<dynamic>?) ?? [])
         (c as Map<String, dynamic>)['name'] as String,

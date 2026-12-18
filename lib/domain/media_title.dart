@@ -9,6 +9,7 @@ class Episode {
     required this.runtime,
     required this.overview,
     this.still,
+    this.airDate,
   });
 
   factory Episode.fromJson(Map<String, dynamic> json) => Episode(
@@ -17,6 +18,7 @@ class Episode {
     runtime: (json['runtime'] as int?) ?? 0,
     overview: (json['overview'] as String?) ?? '',
     still: json['still'] as String?,
+    airDate: parseAirDate(json['airDate']),
   );
 
   final int number;
@@ -24,6 +26,15 @@ class Episode {
   final int runtime;
   final String overview;
   final String? still;
+  final DateTime? airDate;
+}
+
+DateTime? parseAirDate(Object? raw) => raw is String && raw.isNotEmpty ? DateTime.tryParse(raw) : null;
+
+bool _isOut(DateTime? date) {
+  if (date == null) return true;
+  final now = DateTime.now();
+  return !date.isAfter(DateTime(now.year, now.month, now.day));
 }
 
 class Season {
@@ -31,11 +42,14 @@ class Season {
     required this.number,
     required this.name,
     required this.episodes,
+    this.airDate,
+    this.plannedEpisodes = 0,
   });
 
   factory Season.fromJson(Map<String, dynamic> json) => Season(
     number: json['number'] as int,
     name: json['name'] as String,
+    airDate: parseAirDate(json['airDate']),
     episodes: [
       for (final e in json['episodes'] as List<dynamic>)
         Episode.fromJson(e as Map<String, dynamic>),
@@ -45,6 +59,27 @@ class Season {
   final int number;
   final String name;
   final List<Episode> episodes;
+  final DateTime? airDate;
+  final int plannedEpisodes;
+
+  bool get isAnnounced => episodes.isEmpty || !_isOut(airDate);
+
+  bool isEpisodeOut(Episode e) => e.airDate != null ? _isOut(e.airDate) : !isAnnounced;
+
+  List<Episode> get released => [for (final e in episodes) if (isEpisodeOut(e)) e];
+
+  bool get isOut => released.isNotEmpty;
+
+  int get totalEpisodes => episodes.isEmpty ? plannedEpisodes : episodes.length;
+
+  String get displayName => name.trim().isEmpty ? 'Season $number' : name.trim();
+
+  String? get subtitle {
+    final n = name.trim();
+    final generic = RegExp(r'^(Season|Volume|Part|Book|Series)\s*\d+$', caseSensitive: false);
+    if (n.isEmpty || generic.hasMatch(n)) return null;
+    return 'Season $number';
+  }
 }
 
 class MediaTitle {
@@ -120,7 +155,16 @@ class MediaTitle {
   bool get isMovie => kind == MediaKind.movie;
   String get label => shortName ?? name;
   int get episodeCount =>
-      seasons.fold(0, (sum, season) => sum + season.episodes.length);
+      seasons.fold(0, (sum, season) => sum + season.released.length);
+
+  List<Season> get releasedSeasons => [for (final s in seasons) if (s.isOut) s];
+
+  Season? get upcomingSeason {
+    for (final s in seasons) {
+      if (s.isAnnounced || s.released.length < s.episodes.length) return s;
+    }
+    return null;
+  }
 
   String get kindLabel => switch ((anime, kind)) {
     (true, MediaKind.series) => 'Anime series',
@@ -130,7 +174,7 @@ class MediaTitle {
   };
 
   String get lengthLabel => isSeries
-      ? '${seasons.length} ${seasons.length == 1 ? 'season' : 'seasons'}'
+      ? '${releasedSeasons.length} ${releasedSeasons.length == 1 ? 'season' : 'seasons'}'
       : formatRuntime(runtime ?? 0);
 
   static List<Color> parsePalette(List<dynamic>? raw) {

@@ -281,48 +281,65 @@ class _TitleBody extends ConsumerWidget {
       (s) => s.number == (selected ?? title.nextEpisode(p)?.season.number),
       orElse: () => title.seasons.first,
     );
-    final done = season.episodes.where((e) => p?.hasEpisode(season.number, e.number) ?? false).length;
-    final all = done == season.episodes.length && done > 0;
+    final released = season.released;
+    final done = released.where((e) => p?.hasEpisode(season.number, e.number) ?? false).length;
+    final all = done == released.length && done > 0;
     final library = ref.read(libraryProvider.notifier);
     return [
       SliverToBoxAdapter(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
-          child: Row(
-            children: [
-              Flexible(
-                child: _SeasonButton(
-                  name: season.name,
-                  count: season.episodes.length,
-                  onTap: title.seasons.length < 2
-                      ? null
-                      : () => _pickSeason(context, ref, p, season.number),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          child: _SeasonButton(
+            season: season,
+            onTap: title.seasons.length < 2 ? null : () => _pickSeason(context, ref, p, season.number),
+          ),
+        ),
+      ),
+      if (released.isNotEmpty)
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SegmentedProgress(
+                        done: [for (final e in released) p?.hasEpisode(season.number, e.number) ?? false],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        all ? 'All ${released.length} watched' : '$done of ${released.length} watched',
+                        style: const TextStyle(fontSize: 12, color: Palette.textSoft),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const Spacer(),
-              TextButton(
-                onPressed: () {
-                  library.setSeason(title, season.number, !all);
-                  showUndoable(
-                    context,
-                    ref,
-                    all ? 'Unmarked ${season.name}' : 'Marked ${season.name} as watched',
-                  );
-                },
-                child: Text(all ? 'Unmark season' : 'Mark season watched'),
-              ),
-            ],
+                const SizedBox(width: 8),
+                TextButton(
+                  onPressed: () {
+                    library.setSeason(title, season.number, !all);
+                    showUndoable(
+                      context,
+                      ref,
+                      all ? 'Unmarked ${season.displayName}' : 'Marked ${season.displayName} as watched',
+                    );
+                  },
+                  child: Text(all ? 'Unmark all' : 'Mark all watched'),
+                ),
+              ],
+            ),
           ),
         ),
-      ),
-      SliverToBoxAdapter(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-          child: SegmentedProgress(
-            done: [for (final e in season.episodes) p?.hasEpisode(season.number, e.number) ?? false],
+      if (season.episodes.isEmpty)
+        SliverToBoxAdapter(
+          child: MessageState(
+            icon: LucideIcons.calendarClock,
+            title: upcomingLabel(season),
+            body: 'Episodes show up here once they’re listed.',
           ),
         ),
-      ),
       SliverList.builder(
         itemCount: season.episodes.length,
         itemBuilder: (_, i) => FadeSlideIn(
@@ -364,7 +381,7 @@ class _TitleBody extends ConsumerWidget {
                 for (final s in title.seasons)
                   _SeasonTile(
                     season: s,
-                    watched: s.episodes.where((e) => p?.hasEpisode(s.number, e.number) ?? false).length,
+                    watched: s.released.where((e) => p?.hasEpisode(s.number, e.number) ?? false).length,
                     selected: s.number == current,
                     onTap: () {
                       HapticFeedback.selectionClick();
@@ -634,6 +651,8 @@ class _EpisodeRow extends ConsumerWidget {
     final s = ep.season.number;
     final e = ep.episode.number;
     final watched = p?.hasEpisode(s, e) ?? false;
+    final out = ep.season.isEpisodeOut(ep.episode);
+    final airs = ep.episode.airDate ?? ep.season.airDate;
     final hideSpoilers = ref.watch(settingsProvider.select((x) => x.hideSpoilers));
     final next = title.nextEpisode(p);
     final reached = watched || (next != null && next.season.number == s && next.episode.number == e);
@@ -698,14 +717,23 @@ class _EpisodeRow extends ConsumerWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        resumeHere
+                        !out
+                            ? (airs == null ? 'Not out yet' : 'Airs ${formatAirDate(airs)}')
+                            : resumeHere
                             ? 'Stopped at ${formatClock(r.seconds)} · ${formatRuntime(ep.episode.runtime)}'
                             : formatRuntime(ep.episode.runtime),
-                        style: text.bodySmall,
+                        style: !out ? text.bodySmall?.copyWith(color: Palette.accentSoft) : text.bodySmall,
                       ),
                     ],
                   ),
                 ),
+                if (!out)
+                  const SizedBox(
+                    width: 48,
+                    height: 48,
+                    child: Icon(LucideIcons.calendarClock, size: 20, color: Palette.textMuted),
+                  )
+                else
                 SizedBox(
                   width: 48,
                   height: 48,
@@ -750,6 +778,7 @@ class _EpisodeRow extends ConsumerWidget {
                 ),
               ],
             ),
+            if (hidden || ep.episode.overview.isNotEmpty) ...[
             const SizedBox(height: 8),
             Padding(
               padding: const EdgeInsets.only(right: 12),
@@ -763,6 +792,7 @@ class _EpisodeRow extends ConsumerWidget {
                 ),
               ),
             ),
+            ],
           ],
         ),
       ),
@@ -935,50 +965,78 @@ class _OverviewState extends State<_Overview> {
 }
 
 class _SeasonButton extends StatelessWidget {
-  const _SeasonButton({required this.name, required this.count, required this.onTap});
+  const _SeasonButton({required this.season, required this.onTap});
 
-  final String name;
-  final int count;
+  final Season season;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final enabled = onTap != null;
-    return Pressable(
-      onTap: onTap,
-      child: Container(
-        height: 44,
-        padding: const EdgeInsets.only(left: 14, right: 10),
-        decoration: BoxDecoration(
-          color: Palette.surfaceHigh,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: enabled ? Palette.outlineStrong : Palette.glassBorder),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Flexible(
-              child: Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+    return Semantics(
+      button: enabled,
+      label: '${season.displayName}, ${seasonLine(season)}${enabled ? ', change season' : ''}',
+      excludeSemantics: true,
+      child: Pressable(
+        scale: 0.98,
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 64),
+          padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
+          decoration: BoxDecoration(
+            color: Palette.surfaceHigh,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: enabled ? Palette.outlineStrong : Palette.glassBorder),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      season.displayName,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, height: 1.2),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      seasonLine(season),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: season.isAnnounced ? Palette.accentSoft : Palette.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              '$count ep',
-              style: const TextStyle(fontSize: 13, color: Palette.textSecondary),
-            ),
-            if (enabled) ...[
-              const SizedBox(width: 4),
-              Icon(LucideIcons.chevronDown, size: 18, color: Palette.accent),
+              if (enabled) ...[
+                const SizedBox(width: 8),
+                Text('Seasons', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Palette.accent)),
+                const SizedBox(width: 2),
+                Icon(LucideIcons.chevronDown, size: 18, color: Palette.accent),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
   }
+}
+
+String seasonLine(Season s) {
+  if (s.isAnnounced) return upcomingLabel(s);
+  final released = s.released.length;
+  final count = released == 1 ? '1 episode' : '$released episodes';
+  return [
+    if (s.subtitle case final sub?) sub,
+    if (released < s.episodes.length) '$count out of ${s.episodes.length}' else count,
+    if (s.airDate case final d?) '${d.year}',
+  ].join(' · ');
 }
 
 class _SeasonTile extends StatelessWidget {
@@ -996,13 +1054,14 @@ class _SeasonTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final total = season.episodes.length;
+    final total = season.released.length;
     final done = total > 0 && watched == total;
+    final upcoming = season.isAnnounced;
     return InkWell(
       onTap: onTap,
       child: Container(
-        constraints: const BoxConstraints(minHeight: 64),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+        constraints: const BoxConstraints(minHeight: 68),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
         color: selected ? Palette.accentGlow : null,
         child: Row(
           children: [
@@ -1010,28 +1069,64 @@ class _SeasonTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    season.name,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: selected ? Palette.accentSoft : Palette.text,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
                   Row(
                     children: [
-                      SizedBox(
-                        width: 96,
-                        child: ProgressLine(value: total == 0 ? 0 : watched / total),
+                      Flexible(
+                        child: Text(
+                          season.displayName,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: upcoming
+                                ? Palette.textSecondary
+                                : selected
+                                ? Palette.accentSoft
+                                : Palette.text,
+                          ),
+                        ),
                       ),
-                      const SizedBox(width: 10),
-                      Text(
-                        done ? 'All $total watched' : '$watched of $total watched',
-                        style: const TextStyle(fontSize: 12, color: Palette.textSoft),
-                      ),
+                      if (upcoming) ...[
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: Palette.outlineStrong),
+                          ),
+                          child: const Text(
+                            'Upcoming',
+                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Palette.textSoft),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
+                  const SizedBox(height: 6),
+                  if (upcoming)
+                    Text(seasonLine(season), style: const TextStyle(fontSize: 12, color: Palette.textSoft))
+                  else
+                    Row(
+                      children: [
+                        SizedBox(
+                          width: 96,
+                          child: ProgressLine(value: total == 0 ? 0 : watched / total),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            [
+                              done ? 'All $total watched' : '$watched of $total watched',
+                              if (season.subtitle case final sub?) sub,
+                            ].join(' · '),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 12, color: Palette.textSoft),
+                          ),
+                        ),
+                      ],
+                    ),
                 ],
               ),
             ),

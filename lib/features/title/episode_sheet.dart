@@ -135,6 +135,7 @@ class _EpisodeSheetState extends ConsumerState<EpisodeSheet> {
     final r = p?.resume;
     final resumeHere = r != null && r.isAt(s, e);
     final library = ref.read(libraryProvider.notifier);
+    final out = _ep.season.isEpisodeOut(_ep.episode);
 
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 0, 20, 16 + MediaQuery.viewInsetsOf(context).bottom),
@@ -143,7 +144,10 @@ class _EpisodeSheetState extends ConsumerState<EpisodeSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              '${_ep.code} · ${formatRuntime(_ep.episode.runtime)}',
+              [
+                _ep.code,
+                if (!out) _airLine(_ep) else if (_ep.episode.runtime > 0) formatRuntime(_ep.episode.runtime),
+              ].join(' · '),
               style: text.labelMedium?.copyWith(color: Palette.textMuted),
             ),
             const SizedBox(height: 4),
@@ -180,7 +184,13 @@ class _EpisodeSheetState extends ConsumerState<EpisodeSheet> {
             else
               Text(_ep.episode.overview, style: text.bodyMedium?.copyWith(color: Palette.textSoft, height: 1.45)),
             const SizedBox(height: 20),
-            if (watched)
+            if (!out)
+              OutlinedButton.icon(
+                onPressed: null,
+                icon: const Icon(LucideIcons.calendarClock, size: 18),
+                label: Text(_airLine(_ep)),
+              )
+            else if (watched)
               OutlinedButton.icon(
                 onPressed: () {
                   library.setEpisodes(title, s, [e], false);
@@ -196,7 +206,7 @@ class _EpisodeSheetState extends ConsumerState<EpisodeSheet> {
                 label: const Text('Mark as watched'),
               ),
             const SizedBox(height: 10),
-            if (!watched && !_editingResume)
+            if (out && !watched && !_editingResume)
               OutlinedButton.icon(
                 onPressed: () => _startResume(p),
                 icon: const Icon(LucideIcons.timer, size: 18),
@@ -292,4 +302,9 @@ class _MovieResumeSheetState extends ConsumerState<MovieResumeSheet> {
       ),
     );
   }
+}
+
+String _airLine(EpisodeRef ep) {
+  final date = ep.episode.airDate ?? ep.season.airDate;
+  return date == null ? 'Not out yet' : 'Airs ${formatAirDate(date)}';
 }

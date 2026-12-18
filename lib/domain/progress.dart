@@ -15,7 +15,7 @@ extension TitleProgressMath on MediaTitle {
     if (p == null) return 0;
     var count = 0;
     for (final s in seasons) {
-      for (final e in s.episodes) {
+      for (final e in s.released) {
         if (p.hasEpisode(s.number, e.number)) count++;
       }
     }
@@ -39,7 +39,7 @@ extension TitleProgressMath on MediaTitle {
 
   List<EpisodeRef> get allEpisodes => [
     for (final s in seasons)
-      for (final e in s.episodes) EpisodeRef(s, e),
+      for (final e in s.released) EpisodeRef(s, e),
   ];
 
   List<EpisodeRef> episodesBefore(int season, int episode) => [
@@ -114,7 +114,7 @@ extension TitleProgressMath on MediaTitle {
     if (ei < ref.season.episodes.length - 1) {
       return EpisodeRef(ref.season, ref.season.episodes[ei + 1]);
     }
-    if (si < seasons.length - 1 && seasons[si + 1].episodes.isNotEmpty) {
+    if (si < seasons.length - 1 && seasons[si + 1].isOut) {
       final next = seasons[si + 1];
       return EpisodeRef(next, next.episodes.first);
     }
@@ -149,7 +149,10 @@ extension TitleProgressMath on MediaTitle {
       return '$year · ${formatRuntime(runtime ?? 0)}';
     }
     final next = nextEpisode(p);
-    if (next == null) return 'All caught up';
+    if (next == null) {
+      final up = upcomingSeason;
+      return up == null ? 'All caught up' : 'Caught up · ${upcomingLabel(up)}';
+    }
     final r = p?.resume;
     final at = r != null && r.isAt(next.season.number, next.episode.number)
         ? ' · ${formatClock(r.seconds)} in'
@@ -171,6 +174,21 @@ extension TitleProgressMath on MediaTitle {
 
   Set<String> allEpisodeKeys() => {
     for (final s in seasons)
-      for (final e in s.episodes) TitleProgress.key(s.number, e.number),
+      for (final e in s.released) TitleProgress.key(s.number, e.number),
   };
+}
+
+const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+String formatAirDate(DateTime d, {bool withYear = true}) {
+  final now = DateTime.now();
+  final year = withYear || d.year != now.year ? ' ${d.year}' : '';
+  return '${_months[d.month - 1]} ${d.day}$year';
+}
+
+String upcomingLabel(Season s) {
+  final next = s.episodes.where((e) => !s.isEpisodeOut(e)).firstOrNull;
+  final date = next?.airDate ?? s.airDate;
+  final what = s.isAnnounced ? s.displayName : 'Next episode';
+  return date == null ? '$what announced' : '$what on ${formatAirDate(date, withYear: false)}';
 }

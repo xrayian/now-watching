@@ -159,7 +159,7 @@ class LibraryNotifier extends Notifier<LibraryState> {
 
   void setSeason(MediaTitle title, int season, bool watched) {
     final s = title.seasons.firstWhere((x) => x.number == season);
-    setEpisodes(title, season, [for (final e in s.episodes) e.number], watched);
+    setEpisodes(title, season, [for (final e in s.released) e.number], watched);
   }
 
   void setMovieWatched(MediaTitle title, bool watched) {
