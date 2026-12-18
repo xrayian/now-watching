@@ -60,7 +60,7 @@ class ImportState {
 }
 
 final accountImportersProvider = Provider<AccountImporters>(
-  (ref) => AccountImporters(malClientId: Env.malClientId, traktClientId: Env.traktClientId),
+  (ref) => AccountImporters(malClientId: Env.malClientId),
 );
 
 final importProvider = NotifierProvider<ImportNotifier, ImportState>(ImportNotifier.new);
@@ -81,7 +81,6 @@ class ImportNotifier extends Notifier<ImportState> {
     return _start(source, () => switch (source) {
       ImportSource.aniList => importers.aniList(username),
       ImportSource.myAnimeList => importers.myAnimeList(username),
-      ImportSource.trakt => importers.trakt(username),
       _ => throw const ImportException('This service imports from a file.'),
     });
   }

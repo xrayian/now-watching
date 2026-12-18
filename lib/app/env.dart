@@ -33,7 +33,6 @@ abstract final class Env {
   static const appleSignIn = bool.fromEnvironment('APPLE_SIGN_IN');
 
   static const malClientId = String.fromEnvironment('MAL_CLIENT_ID');
-  static const traktClientId = String.fromEnvironment('TRAKT_CLIENT_ID');
 
   static const appVersion = String.fromEnvironment('APP_VERSION');
   static const updateChannel = String.fromEnvironment('UPDATE_CHANNEL');
@@ -43,7 +42,6 @@ abstract final class Env {
   );
 
   static bool get hasMal => malClientId.isNotEmpty;
-  static bool get hasTrakt => traktClientId.isNotEmpty;
 
   static bool get hasTmdb => tmdbReadToken.isNotEmpty;
 

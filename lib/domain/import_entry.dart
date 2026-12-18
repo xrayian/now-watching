@@ -3,13 +3,12 @@ import 'progress.dart';
 import 'title_progress.dart';
 import 'user_settings.dart';
 
-enum ImportSource { myAnimeList, aniList, trakt, letterboxd, imdb }
+enum ImportSource { myAnimeList, aniList, letterboxd, imdb }
 
 extension ImportSourceLabel on ImportSource {
   String get label => switch (this) {
     ImportSource.myAnimeList => 'MyAnimeList',
     ImportSource.aniList => 'AniList',
-    ImportSource.trakt => 'Trakt',
     ImportSource.letterboxd => 'Letterboxd',
     ImportSource.imdb => 'IMDb',
   };

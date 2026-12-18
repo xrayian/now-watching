@@ -65,11 +65,10 @@ jobs:
           APPLE_SIGN_IN: ${{ vars.APPLE_SIGN_IN }}
           OMDB_API_KEY: ${{ secrets.OMDB_API_KEY }}
           MAL_CLIENT_ID: ${{ secrets.MAL_CLIENT_ID }}
-          TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
           UPDATE_CHANNEL: ${{ vars.UPDATE_CHANNEL }}
         run: |
           export APP_VERSION=$(grep -E '^version:' pubspec.yaml | sed -E 's/version:\s*([^+]+).*/\1/' | tr -d '[:space:]')
-          jq -n 'env | with_entries(select((.key | test("^(TMDB_|FIREBASE_|GOOGLE_|APPLE_|OMDB_|MAL_|TRAKT_|UPDATE_|APP_VERSION$)")) and .value != ""))' > build-config.json
+          jq -n 'env | with_entries(select((.key | test("^(TMDB_|FIREBASE_|GOOGLE_|APPLE_|OMDB_|MAL_|UPDATE_|APP_VERSION$)")) and .value != ""))' > build-config.json
 
       - name: Build APK
         run: flutter build apk --release --dart-define-from-file=build-config.json

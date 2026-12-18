@@ -12,6 +12,9 @@ A home for everything you watch. Keep track of the movies, series and anime you'
 - **Picks made for you:** a For You page built from what you liked, finished and planned, with a reason for every suggestion.
 - **Your library, your way:** Watching, Planned, Watched and Dropped lists, plus a look back at what you've watched by genre.
 - **Upcoming seasons:** new seasons and episodes show their air dates until they're out.
+- **Scores at a glance:** MyAnimeList scores for anime, and IMDb and Rotten Tomatoes scores for films and shows.
+- **Bring your history:** import from MyAnimeList, AniList, Letterboxd or IMDb, review every match, and undo it in one tap.
+- **Stay up to date:** the app tells you when a new version is out.
 - **Your account everywhere:** sign in with Google, Apple or email and your library follows you to any device.
 
 ## Get the app

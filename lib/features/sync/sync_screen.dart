@@ -55,12 +55,6 @@ class SyncScreen extends ConsumerWidget {
       account: true,
     ),
     _Service(
-      source: ImportSource.trakt,
-      detail: 'Shows and films you’ve checked in',
-      icon: LucideIcons.history,
-      account: Env.traktClientId != '',
-    ),
-    _Service(
       source: ImportSource.letterboxd,
       detail: 'Your film diary and watchlist',
       brand: FontAwesomeIcons.letterboxd,

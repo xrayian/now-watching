@@ -3,18 +3,15 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../../domain/import_entry.dart';
-import '../../domain/title_progress.dart';
 import 'file_importers.dart';
 
 class AccountImporters {
   AccountImporters({
     required this.malClientId,
-    required this.traktClientId,
     http.Client? client,
   }) : _client = client ?? http.Client();
 
   final String malClientId;
-  final String traktClientId;
   final http.Client _client;
 
   static const _timeout = Duration(seconds: 20);
@@ -174,59 +171,5 @@ query ($name: String) {
       next = link == null ? null : Uri.tryParse(link);
     }
     return out;
-  }
-
-  Future<List<ImportEntry>> trakt(String username) async {
-    final user = Uri.encodeComponent(username.trim());
-    Future<List<dynamic>> get(String path) async {
-      final request = http.Request('GET', Uri.https('api.trakt.tv', '/users/$user/$path'))
-        ..headers.addAll({
-          'Content-Type': 'application/json',
-          'trakt-api-version': '2',
-          'trakt-api-key': traktClientId,
-        });
-      return (await _json(request, 'Trakt') as List<dynamic>?) ?? const [];
-    }
-
-    final results = await Future.wait([
-      get('watched/movies'),
-      get('watched/shows'),
-      get('watchlist/movies'),
-      get('watchlist/shows'),
-    ]);
-    ImportEntry entry(Map<String, dynamic> item, {required bool series, required ImportStatus status, Set<String> episodes = const {}}) {
-      final ids = (item['ids'] as Map<String, dynamic>?) ?? const {};
-      final tmdb = ids['tmdb'];
-      return ImportEntry(
-        name: (item['title'] as String?) ?? '',
-        year: item['year'] == null ? '' : '${item['year']}',
-        series: series,
-        tmdbId: tmdb == null ? null : '${series ? 'tv' : 'movie'}:$tmdb',
-        imdbId: ids['imdb'] as String?,
-        status: status,
-        episodes: episodes,
-      );
-    }
-
-    return [
-      for (final w in results[0])
-        entry((w as Map<String, dynamic>)['movie'] as Map<String, dynamic>, series: false, status: ImportStatus.watched),
-      for (final w in results[1])
-        entry(
-          (w as Map<String, dynamic>)['show'] as Map<String, dynamic>,
-          series: true,
-          status: ImportStatus.watching,
-          episodes: {
-            for (final s in (w['seasons'] as List<dynamic>?) ?? const [])
-              if (((s as Map<String, dynamic>)['number'] as int?) != 0)
-                for (final e in (s['episodes'] as List<dynamic>?) ?? const [])
-                  TitleProgress.key(s['number'] as int, (e as Map<String, dynamic>)['number'] as int),
-          },
-        ),
-      for (final w in results[2])
-        entry((w as Map<String, dynamic>)['movie'] as Map<String, dynamic>, series: false, status: ImportStatus.planned),
-      for (final w in results[3])
-        entry((w as Map<String, dynamic>)['show'] as Map<String, dynamic>, series: true, status: ImportStatus.planned),
-    ];
   }
 }
