@@ -68,7 +68,8 @@ jobs:
           TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
           UPDATE_CHANNEL: ${{ vars.UPDATE_CHANNEL }}
         run: |
-          jq -n 'env | with_entries(select((.key | test("^(TMDB_|FIREBASE_|GOOGLE_|APPLE_|OMDB_|MAL_|TRAKT_|UPDATE_)")) and .value != ""))' > build-config.json
+          export APP_VERSION=$(grep -E '^version:' pubspec.yaml | sed -E 's/version:\s*([^+]+).*/\1/' | tr -d '[:space:]')
+          jq -n 'env | with_entries(select((.key | test("^(TMDB_|FIREBASE_|GOOGLE_|APPLE_|OMDB_|MAL_|TRAKT_|UPDATE_|APP_VERSION$)")) and .value != ""))' > build-config.json
 
       - name: Build APK
         run: flutter build apk --release --dart-define-from-file=build-config.json

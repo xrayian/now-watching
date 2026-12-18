@@ -10,6 +10,7 @@ environment:
 dependencies:
   cloud_firestore: ^7.0.0
   cupertino_ui: ^1.1.0
+  file_picker: any
   firebase_auth: ^7.0.0
   firebase_core: ^5.0.0
   flutter:
@@ -24,6 +25,7 @@ dependencies:
   material_ui: ^1.14.0
   path_provider: ^2.1.6
   shared_preferences: ^2.5.0
+  url_launcher: any
 
 dev_dependencies:
   flutter_lints: ^6.0.0
