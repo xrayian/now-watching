@@ -104,6 +104,8 @@ class MediaTitle {
     this.seasons = const [],
     this.posterPath,
     this.backdropPath,
+    this.score,
+    this.votes = 0,
   });
 
   factory MediaTitle.fromJson(Map<String, dynamic> json) => MediaTitle(
@@ -150,6 +152,8 @@ class MediaTitle {
   final List<Season> seasons;
   final String? posterPath;
   final String? backdropPath;
+  final double? score;
+  final int votes;
 
   bool get isSeries => kind == MediaKind.series;
   bool get isMovie => kind == MediaKind.movie;

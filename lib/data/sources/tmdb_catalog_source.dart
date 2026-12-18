@@ -155,6 +155,8 @@ class TmdbCatalogSource implements CatalogSource {
       seasons: seasons,
       posterPath: base.posterPath,
       backdropPath: base.backdropPath,
+      score: base.score,
+      votes: base.votes,
     );
     _details[id] = full;
     return full;
@@ -185,6 +187,104 @@ class TmdbCatalogSource implements CatalogSource {
       return placeholder;
     }
   }
+
+  Future<List<MediaTitle>> recommendations(String id) async {
+    final parsed = parseId(id);
+    if (parsed == null) return const [];
+    final (kind, number) = parsed;
+    final pages = await Future.wait([
+      for (final page in ['1', '2']) _get('/$kind/$number/recommendations', {'page': page}),
+    ]);
+    return [for (final json in pages) ..._list(json, kind: kind)];
+  }
+
+  Future<List<MediaTitle>> byGenre(String genre, {required bool series}) async {
+    final ids = series ? _tvGenreIds : _movieGenreIds;
+    final genreId = ids[genre];
+    if (genreId == null) return const [];
+    final type = series ? 'tv' : 'movie';
+    final json = await _get('/discover/$type', {
+      'include_adult': 'false',
+      'sort_by': 'popularity.desc',
+      'with_genres': '$genreId',
+      'vote_average.gte': '7',
+      'vote_count.gte': series ? '300' : '800',
+      if (series) 'without_genres': _noFiller,
+    });
+    return _list(json, kind: type);
+  }
+
+  static const _movieGenreIds = {
+    'Action': 28,
+    'Adventure': 12,
+    'Animation': 16,
+    'Comedy': 35,
+    'Crime': 80,
+    'Documentary': 99,
+    'Drama': 18,
+    'Family': 10751,
+    'Fantasy': 14,
+    'History': 36,
+    'Horror': 27,
+    'Music': 10402,
+    'Mystery': 9648,
+    'Romance': 10749,
+    'Science Fiction': 878,
+    'Thriller': 53,
+    'War': 10752,
+    'Western': 37,
+  };
+
+  static const _tvGenreIds = {
+    'Action': 10759,
+    'Adventure': 10759,
+    'Animation': 16,
+    'Comedy': 35,
+    'Crime': 80,
+    'Documentary': 99,
+    'Drama': 18,
+    'Family': 10751,
+    'Fantasy': 10765,
+    'Mystery': 9648,
+    'Science Fiction': 10765,
+    'War': 10768,
+    'Western': 37,
+  };
+
+  static const _genreNamesById = {
+    28: 'Action',
+    12: 'Adventure',
+    16: 'Animation',
+    35: 'Comedy',
+    80: 'Crime',
+    99: 'Documentary',
+    18: 'Drama',
+    10751: 'Family',
+    14: 'Fantasy',
+    36: 'History',
+    27: 'Horror',
+    10402: 'Music',
+    9648: 'Mystery',
+    10749: 'Romance',
+    878: 'Science Fiction',
+    10770: 'TV Movie',
+    53: 'Thriller',
+    10752: 'War',
+    37: 'Western',
+    10759: 'Action & Adventure',
+    10762: 'Kids',
+    10763: 'News',
+    10764: 'Reality',
+    10765: 'Sci-Fi & Fantasy',
+    10766: 'Soap',
+    10767: 'Talk',
+    10768: 'War & Politics',
+  };
+
+  static List<String> _genreNames(Map<String, dynamic> m) => [
+    for (final g in (m['genre_ids'] as List<dynamic>?) ?? [])
+      if (_genreNamesById[g] case final name?) name,
+  ];
 
   @override
   Future<List<MediaTitle>> trending() async {
@@ -288,8 +388,11 @@ class TmdbCatalogSource implements CatalogSource {
       year: _year(date),
       overview: (m['overview'] as String?) ?? '',
       palette: MediaTitle.paletteFor(id),
+      genres: _genreNames(m),
       posterPath: _image(m['poster_path'], 'w342'),
       backdropPath: _image(m['backdrop_path'], 'w780'),
+      score: (m['vote_average'] as num?)?.toDouble(),
+      votes: (m['vote_count'] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -355,6 +458,8 @@ class TmdbCatalogSource implements CatalogSource {
       seasons: seasons,
       posterPath: _image(m['poster_path'], 'w342'),
       backdropPath: _image(m['backdrop_path'], 'w780'),
+      score: (m['vote_average'] as num?)?.toDouble(),
+      votes: (m['vote_count'] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -381,6 +486,8 @@ class TmdbCatalogSource implements CatalogSource {
       runtime: m['runtime'] as int?,
       posterPath: _image(m['poster_path'], 'w342'),
       backdropPath: _image(m['backdrop_path'], 'w780'),
+      score: (m['vote_average'] as num?)?.toDouble(),
+      votes: (m['vote_count'] as num?)?.toInt() ?? 0,
     );
   }
 

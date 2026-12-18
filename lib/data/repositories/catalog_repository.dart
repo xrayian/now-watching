@@ -23,6 +23,36 @@ class CatalogRepository {
     return feed?.franchises ?? const [];
   }
 
+  Future<List<MediaTitle>> recommendations(MediaTitle seed) async {
+    final remote = tmdb;
+    if (remote != null) {
+      try {
+        return await remote.recommendations(seed.id);
+      } on Exception {
+        return const [];
+      }
+    }
+    final catalog = await assets.load();
+    return [for (final id in seed.similar) ?catalog.titles[id]];
+  }
+
+  Future<List<MediaTitle>> byGenre(String genre) async {
+    final remote = tmdb;
+    if (remote == null) {
+      final catalog = await assets.load();
+      return catalog.titles.values.where((t) => t.genres.contains(genre)).toList();
+    }
+    try {
+      final found = await Future.wait([
+        remote.byGenre(genre, series: false),
+        remote.byGenre(genre, series: true),
+      ]);
+      return [...found[0], ...found[1]];
+    } on Exception {
+      return const [];
+    }
+  }
+
   Future<MediaTitle?> summary(String id) =>
       _merged(id, (source) => source.summary(id));
 
@@ -98,6 +128,8 @@ class CatalogRepository {
         seasons: fetched.seasons.isEmpty ? local.seasons : fetched.seasons,
         posterPath: fetched.posterPath,
         backdropPath: fetched.backdropPath,
+        score: fetched.score,
+        votes: fetched.votes,
       );
     } on Exception {
       return local;
