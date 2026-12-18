@@ -96,6 +96,30 @@ class CatalogRepository {
     return assets.search(query);
   }
 
+  Future<MediaTitle?> findByImdb(String imdbId) async {
+    final remote = tmdb;
+    if (remote == null) return null;
+    try {
+      return await remote.findByImdb(imdbId);
+    } on Exception {
+      return null;
+    }
+  }
+
+  Future<List<MediaTitle>> searchTyped(
+    String query, {
+    required bool series,
+    String? year,
+  }) async {
+    final remote = tmdb;
+    if (remote == null) return const [];
+    try {
+      return await remote.searchTyped(query, series: series, year: year);
+    } on Exception {
+      return const [];
+    }
+  }
+
   Future<MediaTitle?> _merged(
     String id,
     Future<MediaTitle?> Function(TmdbCatalogSource source) fetch,
@@ -130,6 +154,7 @@ class CatalogRepository {
         backdropPath: fetched.backdropPath,
         score: fetched.score,
         votes: fetched.votes,
+        imdbId: fetched.imdbId ?? local.imdbId,
       );
     } on Exception {
       return local;

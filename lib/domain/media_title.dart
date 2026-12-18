@@ -106,6 +106,7 @@ class MediaTitle {
     this.backdropPath,
     this.score,
     this.votes = 0,
+    this.imdbId,
   });
 
   factory MediaTitle.fromJson(Map<String, dynamic> json) => MediaTitle(
@@ -130,6 +131,7 @@ class MediaTitle {
       for (final s in (json['seasons'] as List<dynamic>?) ?? [])
         Season.fromJson(s as Map<String, dynamic>),
     ],
+    imdbId: json['imdbId'] as String?,
   );
 
   final String id;
@@ -154,6 +156,7 @@ class MediaTitle {
   final String? backdropPath;
   final double? score;
   final int votes;
+  final String? imdbId;
 
   bool get isSeries => kind == MediaKind.series;
   bool get isMovie => kind == MediaKind.movie;

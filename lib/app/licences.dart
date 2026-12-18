@@ -19,5 +19,13 @@ void registerLicences() {
       ['TMDB'],
       'This product uses the TMDB API but is not endorsed or certified by TMDB.',
     );
+    yield const LicenseEntryWithLineBreaks(
+      ['MyAnimeList', 'Jikan'],
+      'Anime scores from MyAnimeList via Jikan.',
+    );
+    yield const LicenseEntryWithLineBreaks(
+      ['OMDb'],
+      'IMDb and Rotten Tomatoes scores via OMDb.',
+    );
   });
 }

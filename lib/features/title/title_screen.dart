@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +12,7 @@ import '../../domain/progress.dart';
 import '../../domain/title_progress.dart';
 import '../../state/catalog_providers.dart';
 import '../../state/library_notifier.dart';
+import '../../state/ratings_providers.dart';
 import '../../state/settings_notifier.dart';
 import '../../widgets/back_button.dart';
 import '../../widgets/choice_chips.dart';
@@ -156,6 +158,7 @@ class _TitleBody extends ConsumerWidget {
                 [title.year, ?title.rating, title.kindLabel, title.lengthLabel].join(' · '),
                 style: const TextStyle(fontSize: 13, color: Palette.textSecondary),
               ),
+              _Scores(title: title),
               const SizedBox(height: 16),
               _PrimaryActions(title: title, progress: p),
               const SizedBox(height: 16),
@@ -841,14 +844,119 @@ class _SimilarGrid extends ConsumerWidget {
   }
 }
 
-class _Details extends StatelessWidget {
+class _Scores extends ConsumerWidget {
+  const _Scores({required this.title});
+
+  final MediaTitle title;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scores = ref.watch(reviewScoresProvider(title.id)).value;
+    final pills = [
+      if (title.score case final s? when title.votes >= 30)
+        _ScorePill(
+          label: 'TMDB',
+          value: s.toStringAsFixed(1),
+          semantics: 'TMDB score ${s.toStringAsFixed(1)} out of 10',
+        ),
+      if (scores?.imdbRating case final r?)
+        _ScorePill(
+          label: 'IMDb',
+          icon: FontAwesomeIcons.imdb,
+          value: r.toStringAsFixed(1),
+          semantics: 'IMDb rating ${r.toStringAsFixed(1)} out of 10',
+        ),
+      if (scores?.rottenTomatoes case final r?)
+        _ScorePill(label: 'RT', value: '$r%', semantics: 'Rotten Tomatoes $r percent'),
+      if (scores?.malScore case final m?)
+        _ScorePill(
+          label: 'MAL',
+          value: m.toStringAsFixed(2),
+          semantics: 'MyAnimeList score ${m.toStringAsFixed(2)} out of 10',
+        ),
+    ];
+    return AnimatedSize(
+      duration: Motion.of(context, Motion.medium),
+      curve: Motion.standard,
+      alignment: Alignment.topLeft,
+      child: pills.isEmpty
+          ? const SizedBox(width: double.infinity)
+          : Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Wrap(spacing: 6, runSpacing: 6, children: pills),
+            ),
+    );
+  }
+}
+
+class _ScorePill extends StatelessWidget {
+  const _ScorePill({
+    required this.label,
+    required this.value,
+    required this.semantics,
+    this.icon,
+  });
+
+  final String label;
+  final String value;
+  final String semantics;
+  final FaIconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: semantics,
+      excludeSemantics: true,
+      child: Container(
+        height: 26,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        decoration: BoxDecoration(
+          color: Palette.surface,
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: Palette.outline),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon case final i?)
+              FaIcon(i, size: 16, color: Palette.text)
+            else
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.4,
+                  color: Palette.textMuted,
+                ),
+              ),
+            const SizedBox(width: 5),
+            Text(
+              value,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Palette.text),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Details extends ConsumerWidget {
   const _Details({required this.title});
 
   final MediaTitle title;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
+    final scores = ref.watch(reviewScoresProvider(title.id)).value;
+    final credits = [
+      if (title.posterPath != null || title.backdropPath != null) 'Title data and artwork from TMDB',
+      if (scores?.malScore != null) 'Anime scores from MyAnimeList via Jikan',
+      if (scores?.imdbRating != null || scores?.rottenTomatoes != null)
+        'IMDb and Rotten Tomatoes scores via OMDb',
+    ];
     final rows = [
       ('Type', title.kindLabel),
       ('Released', title.year),
@@ -878,11 +986,8 @@ class _Details extends StatelessWidget {
                 ],
               ),
             ),
-          if (title.posterPath != null || title.backdropPath != null)
-            Text(
-              'Title data and artwork from TMDB',
-              style: text.bodySmall?.copyWith(color: Palette.textFaint),
-            ),
+          for (final line in credits)
+            Text(line, style: text.bodySmall?.copyWith(color: Palette.textFaint)),
         ],
       ),
     );

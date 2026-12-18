@@ -187,6 +187,8 @@ class LibraryNotifier extends Notifier<LibraryState> {
     ]);
   }
 
+  void importProgress(List<TitleProgress> changes) => _apply(changes);
+
   void saveResume(MediaTitle title, ResumePoint point) {
     _apply([_of(title.id).copyWith(resume: point)]);
   }

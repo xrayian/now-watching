@@ -33,6 +33,11 @@ flutter run --dart-define-from-file=build-config.json
 | `FIREBASE_IOS_API_KEY`, `FIREBASE_IOS_APP_ID`, `FIREBASE_IOS_BUNDLE_ID` | Firebase iOS app |
 | `GOOGLE_SERVER_CLIENT_ID`, `GOOGLE_IOS_CLIENT_ID` | Google sign-in |
 | `APPLE_SIGN_IN` | Set to `true` once Sign in with Apple is set up. In CI it is a repository variable. |
+| `OMDB_API_KEY` | IMDb and Rotten Tomatoes scores from OMDb. Without it those scores are hidden. |
+| `MAL_CLIENT_ID` | MyAnimeList client ID for importing a list by username. Without it MyAnimeList imports from an export file only. |
+| `UPDATE_CHANNEL` | Where the app looks for updates: `github` (the default on Android), `play` or `none`. In CI it is a repository variable. |
+| `UPDATE_REPO` | The repository whose releases the update check reads. Defaults to `xrayian/now-watching`. |
+| `APP_VERSION` | The installed version the update check compares against. CI sets it from `pubspec.yaml`. |
 
 Without the Firebase keys the app runs in guest mode.
 
@@ -43,6 +48,16 @@ Without the Firebase keys the app runs in guest mode.
 3. Create a Cloud Firestore database. Each user's library is stored under their own user document, and the franchise catalogue under `catalog/franchises`.
 4. Copy the values from the Firebase app settings into the keys above. The app reads them at build time, so `google-services.json` and `GoogleService-Info.plist` are not needed in the repo.
 5. For Google sign-in on Android, add your signing key's SHA-1 and SHA-256 fingerprints to the Android app in Firebase.
+
+### Review scores and imports
+
+- **OMDb:** get a free key at omdbapi.com. The free plan allows 1,000 lookups a day, and scores are cached on the device.
+- **MyAnimeList:** create a client at myanimelist.net/apiconfig. The app only reads public lists, so the redirect URL can be the repository's address.
+- AniList, Letterboxd and IMDb imports need no keys.
+
+### Updates
+
+On Android the app checks this repository's latest release at most every 12 hours and offers the APK when a newer version is out. When the app moves to Google Play, set `UPDATE_CHANNEL` to `play` and add a Play source in `lib/data/sources/update_source.dart`; the rest of the update flow stays the same.
 
 ## GitHub Actions
 
@@ -60,7 +75,8 @@ Add these under **Settings > Secrets and variables > Actions**.
 | Name | Kind | Used by |
 | --- | --- | --- |
 | `TMDB_READ_TOKEN` and the Firebase and Google keys above | Secrets | CI, Release, Franchises |
-| `APPLE_SIGN_IN` | Variable | CI, Release |
+| `APPLE_SIGN_IN`, `UPDATE_CHANNEL` | Variables | CI, Release |
+| `OMDB_API_KEY`, `MAL_CLIENT_ID` | Secrets | CI, Release |
 | `FIREBASE_SERVICE_ACCOUNT` | Secret | Franchises: the JSON key of a Firebase service account that can write to Firestore |
 | `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | Secrets | Release signing |
 

@@ -7,7 +7,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/palette.dart';
+import '../../state/update_providers.dart';
 import '../../widgets/motion.dart';
+import '../update/update_sheet.dart';
 import 'tab_reselect.dart';
 
 class AppShell extends ConsumerWidget {
@@ -24,6 +26,13 @@ class AppShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen(updateProvider, (previous, next) {
+      final update = next.value;
+      if (update != null && previous?.value != update && context.mounted) {
+        showUpdateSheet(context, update);
+      }
+    });
+
     void select(int index) {
       HapticFeedback.selectionClick();
       if (index == shell.currentIndex) {

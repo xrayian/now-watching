@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 abstract final class Env {
   static const tmdbReadToken = String.fromEnvironment('TMDB_READ_TOKEN');
+  static const omdbApiKey = String.fromEnvironment('OMDB_API_KEY');
   static const firebaseAndroidApiKey = String.fromEnvironment(
     'FIREBASE_ANDROID_API_KEY',
   );
@@ -31,7 +32,20 @@ abstract final class Env {
 
   static const appleSignIn = bool.fromEnvironment('APPLE_SIGN_IN');
 
+  static const malClientId = String.fromEnvironment('MAL_CLIENT_ID');
+
+  static const appVersion = String.fromEnvironment('APP_VERSION');
+  static const updateChannel = String.fromEnvironment('UPDATE_CHANNEL');
+  static const updateRepo = String.fromEnvironment(
+    'UPDATE_REPO',
+    defaultValue: 'xrayian/now-watching',
+  );
+
+  static bool get hasMal => malClientId.isNotEmpty;
+
   static bool get hasTmdb => tmdbReadToken.isNotEmpty;
+
+  static bool get hasOmdb => omdbApiKey.isNotEmpty;
 
   static String get firebaseApiKey =>
       defaultTargetPlatform == TargetPlatform.iOS
