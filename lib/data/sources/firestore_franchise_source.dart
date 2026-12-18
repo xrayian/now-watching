@@ -10,12 +10,18 @@ class FirestoreFranchiseSource {
 
   Future<FranchiseFeed?> fetch() async {
     try {
-      final snap = await _doc.get().timeout(const Duration(seconds: 8));
-      final raw = snap.data()?['data'];
-      if (raw is! String) return null;
-      return FranchiseFeed.parse(raw);
+      return _parse(await _doc.get().timeout(const Duration(seconds: 8)));
     } on Exception {
-      return null;
+      try {
+        return _parse(await _doc.get(const GetOptions(source: Source.cache)));
+      } on Exception {
+        return null;
+      }
     }
+  }
+
+  FranchiseFeed? _parse(DocumentSnapshot<Map<String, dynamic>> snap) {
+    final raw = snap.data()?['data'];
+    return raw is String ? FranchiseFeed.parse(raw) : null;
   }
 }

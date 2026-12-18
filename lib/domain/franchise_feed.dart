@@ -16,17 +16,6 @@ class FranchiseFeed {
     );
   }
 
-  static const empty = FranchiseFeed(franchises: []);
-
   final List<Franchise> franchises;
   final DateTime? updatedAt;
-
-  bool isNewerThan(FranchiseFeed other) {
-    if (franchises.isEmpty) return false;
-    if (other.franchises.isEmpty) return true;
-    final mine = updatedAt;
-    final theirs = other.updatedAt;
-    if (mine == null) return false;
-    return theirs == null || mine.isAfter(theirs);
-  }
 }

@@ -19,16 +19,8 @@ class CatalogRepository {
   Future<AssetCatalog> bundled() => assets.load();
 
   Future<List<Franchise>> franchises() async {
-    final curated = (await assets.load()).franchises;
-    var feed = await assets.franchiseFeed();
-    final remote = await remoteFranchises?.call();
-    if (remote != null && remote.isNewerThan(feed)) feed = remote;
-    final byId = {for (final c in curated) c.id: c};
-    final merged = [
-      for (final f in feed.franchises)
-        if (byId.remove(f.id) case final c?) f.mergedWith(c) else f,
-    ];
-    return [...merged, ...byId.values];
+    final feed = await remoteFranchises?.call();
+    return feed?.franchises ?? const [];
   }
 
   Future<MediaTitle?> summary(String id) =>
