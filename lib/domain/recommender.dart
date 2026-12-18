@@ -4,10 +4,11 @@ import 'progress.dart';
 import 'title_progress.dart';
 
 class Pick {
-  const Pick({required this.title, required this.reason});
+  const Pick({required this.title, required this.reason, this.seed});
 
   final MediaTitle title;
   final String reason;
+  final MediaTitle? seed;
 }
 
 class Recommender {
@@ -27,21 +28,24 @@ class Recommender {
 
   bool _eligible(String id) {
     final t = titles[id];
-    if (t == null) return false;
-    final p = library[id];
+    return t != null && canSuggest(t);
+  }
+
+  bool canSuggest(MediaTitle t) {
+    final p = library[t.id];
     if (t.isWatched(p) || t.isStarted(p)) return false;
     if (p?.dropped ?? false) return false;
-    return !dismissed.contains(id);
+    return !dismissed.contains(t.id);
   }
 
   List<Pick> picks({int limit = 30}) {
     final out = <Pick>[];
     final seen = <String>{};
 
-    void add(String id, String reason) {
+    void add(String id, String reason, {MediaTitle? seed}) {
       if (seen.contains(id) || !_eligible(id)) return;
       seen.add(id);
-      out.add(Pick(title: titles[id]!, reason: reason));
+      out.add(Pick(title: titles[id]!, reason: reason, seed: seed));
     }
 
     for (final f in franchises) {
@@ -72,7 +76,7 @@ class Recommender {
     for (final p in history) {
       final source = titles[p.titleId]!;
       for (final id in source.similar) {
-        add(id, 'Because you watched ${source.label}');
+        add(id, 'Because you watched ${source.label}', seed: source);
       }
     }
 

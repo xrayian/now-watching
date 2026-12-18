@@ -10,7 +10,6 @@ import '../../app/palette.dart';
 import '../../app/theme.dart';
 import '../../domain/media_title.dart';
 import '../../domain/progress.dart';
-import '../../domain/recommender.dart';
 import '../../domain/shelf.dart';
 import '../../state/catalog_providers.dart';
 import '../../state/core_providers.dart';
@@ -28,6 +27,7 @@ import '../../widgets/user_avatar.dart';
 import '../shell/tab_reselect.dart';
 import '../franchise/franchise_card.dart';
 import 'home_providers.dart';
+import 'spotlight_row.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -49,6 +49,7 @@ class HomeScreen extends ConsumerWidget {
         ref
           ..invalidate(trendingProvider)
           ..invalidate(shelfProvider)
+          ..invalidate(seedRecommendationsProvider)
           ..invalidate(homeFeedProvider);
         try {
           await Future.wait<Object?>([
@@ -184,10 +185,6 @@ class _Content extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (filter == HomeFilter.franchises) return const _FranchiseHub();
-    final groups = <String, List<MediaTitle>>{};
-    for (final Pick p in feed.picks) {
-      groups.putIfAbsent(p.reason, () => []).add(p.title);
-    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -197,10 +194,12 @@ class _Content extends StatelessWidget {
             delay: const Duration(milliseconds: 60),
             child: _ContinueRow(titles: feed.continueWatching),
           ),
-        for (final (i, e) in groups.entries.take(4).indexed)
+        for (final (i, row) in feed.rows.indexed)
           FadeSlideIn(
             delay: Duration(milliseconds: 90 + 30 * i),
-            child: PosterRow(heading: e.key, titles: e.value),
+            child: row.isSingle
+                ? SpotlightRow(heading: row.heading, title: row.titles.single)
+                : PosterRow(heading: row.heading, titles: row.titles),
           ),
         if (filter == HomeFilter.all) const _PopularFranchises(),
         if (filter == HomeFilter.all)
