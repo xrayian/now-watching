@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../../domain/media_title.dart';
+import '../../domain/search_rank.dart';
 import '../../domain/shelf.dart';
 import '../cache/disk_cache.dart';
 import 'catalog_source.dart';
@@ -358,12 +359,33 @@ class TmdbCatalogSource implements CatalogSource {
 
   @override
   Future<List<MediaTitle>> search(String query) async {
-    if (query.trim().isEmpty) return const [];
-    final json = await _get('/search/multi', {
-      'query': query.trim(),
-      'include_adult': 'false',
-    });
-    return _list(json);
+    final q = query.trim();
+    if (q.isEmpty) return const [];
+    final params = {'query': q, 'include_adult': 'false'};
+    final pages = await Future.wait([
+      _get('/search/multi', params),
+      _get('/search/multi', {...params, 'page': '2'})
+          .catchError((Object _) => const <String, dynamic>{}),
+    ]);
+    final popularity = <String, double>{};
+    for (final json in pages) {
+      for (final r in (json['results'] as List<dynamic>?) ?? []) {
+        final m = r as Map<String, dynamic>;
+        popularity['${m['media_type']}:${m['id']}'] =
+            (m['popularity'] as num?)?.toDouble() ?? 0;
+      }
+    }
+    final seen = <String>{};
+    final titles = [
+      for (final json in pages) ..._list(json),
+    ].where((t) => seen.add(t.id));
+    return rankSearchResults(
+      titles,
+      q,
+      title: (t) => t.name,
+      votes: (t) => t.votes,
+      popularity: (t) => popularity[t.id] ?? 0,
+    );
   }
 
   Future<MediaTitle?> findByImdb(String imdbId) async {
