@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 
 import '../../domain/media_title.dart';
+import '../../domain/search_rank.dart';
 import '../../domain/shelf.dart';
 import 'catalog_source.dart';
 
@@ -60,6 +61,11 @@ class AssetCatalogSource implements CatalogSource {
     final needle = query.trim().toLowerCase();
     if (needle.isEmpty) return const [];
     final catalog = await load();
-    return catalog.titles.values.where((t) => t.name.toLowerCase().contains(needle)).toList();
+    return rankSearchResults(
+      catalog.titles.values.where((t) => t.name.toLowerCase().contains(needle)),
+      needle,
+      title: (t) => t.name,
+      votes: (t) => t.votes,
+    );
   }
 }
