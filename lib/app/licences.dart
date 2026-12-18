@@ -21,11 +21,19 @@ void registerLicences() {
     );
     yield const LicenseEntryWithLineBreaks(
       ['MyAnimeList', 'Jikan'],
-      'Anime scores from MyAnimeList via Jikan.',
+      'Anime scores from MyAnimeList, through its API or Jikan.',
+    );
+    yield const LicenseEntryWithLineBreaks(
+      ['AniList'],
+      'Anime scores from AniList.',
     );
     yield const LicenseEntryWithLineBreaks(
       ['OMDb'],
-      'IMDb and Rotten Tomatoes scores via OMDb.',
+      'IMDb, Rotten Tomatoes and Metacritic scores via OMDb.',
+    );
+    yield const LicenseEntryWithLineBreaks(
+      ['Simple Icons'],
+      'Brand icons from Simple Icons, released under CC0 1.0. Each logo is a trademark of its owner.',
     );
   });
 }

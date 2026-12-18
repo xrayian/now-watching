@@ -68,4 +68,46 @@ void main() {
     expect(back.isEmpty, isFalse);
     expect(const ReviewScores(imdbId: 'tt1').isEmpty, isTrue);
   });
+
+  test('reads MyAnimeList API results', () {
+    final match = pickMalMatch(
+      [
+        malApiEntry({
+          'id': 52991,
+          'title': 'Sousou no Frieren',
+          'alternative_titles': {'en': "Frieren: Beyond Journey's End", 'synonyms': <dynamic>[]},
+          'media_type': 'tv',
+          'start_date': '2023-09-29',
+          'mean': 9.3,
+          'num_scoring_users': 500000,
+        }),
+      ],
+      name: "Frieren: Beyond Journey's End",
+      year: 2023,
+      movie: false,
+    );
+    expect(match?['url'], 'https://myanimelist.net/anime/52991');
+    expect(match?['score'], 9.3);
+  });
+
+  test('reads AniList results', () {
+    final match = pickMalMatch(
+      [
+        aniListEntry({
+          'id': 16498,
+          'siteUrl': 'https://anilist.co/anime/16498',
+          'format': 'TV',
+          'averageScore': 85,
+          'popularity': 900000,
+          'synonyms': <dynamic>[],
+          'startDate': {'year': 2013},
+          'title': {'romaji': 'Shingeki no Kyojin', 'english': 'Attack on Titan', 'native': '進撃の巨人'},
+        }),
+      ],
+      name: 'Attack on Titan',
+      year: 2013,
+      movie: false,
+    );
+    expect(match?['score'], 85);
+  });
 }
