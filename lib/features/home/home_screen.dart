@@ -49,6 +49,7 @@ class HomeScreen extends ConsumerWidget {
         ref
           ..invalidate(trendingProvider)
           ..invalidate(shelfProvider)
+          ..invalidate(seedRecommendationsProvider)
           ..invalidate(homeFeedProvider);
         try {
           await Future.wait<Object?>([

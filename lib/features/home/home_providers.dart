@@ -113,7 +113,10 @@ final seedRecommendationsProvider = FutureProvider.family<List<MediaTitle>, Stri
   final seed = titles[seedId];
   if (seed == null) return const [];
   try {
-    return await ref.watch(catalogRepositoryProvider).recommendations(seed);
+    return await ref
+        .watch(catalogRepositoryProvider)
+        .recommendations(seed)
+        .timeout(_seedLookupTimeout);
   } on Exception {
     return const [];
   }
@@ -122,6 +125,7 @@ final seedRecommendationsProvider = FutureProvider.family<List<MediaTitle>, Stri
 const _maxPickRows = 4;
 const _minSeedRow = 3;
 const _seedLookups = 8;
+const _seedLookupTimeout = Duration(seconds: 8);
 
 Future<Map<String, List<MediaTitle>>> _seedExtras(
   Ref ref,
