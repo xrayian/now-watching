@@ -2,30 +2,25 @@
 
 # now Watching
 
-Track every movie, series and anime you've watched, down to the exact episode and the minute you stopped. Tick off whole franchises in one go, get picks based on what you have and haven't seen, and keep your history in sync across devices.
+A home for everything you watch. Keep track of the movies, series and anime you've seen, right down to the episode and the minute you stopped, and get suggestions that actually fit your taste.
 
-Built with Flutter for Android and iOS, on Firebase.
+## What it does
 
-## Features
+- **Pick up where you left off:** mark single episodes, whole seasons, or everything up to a point, and save the exact minute you paused.
+- **See the full story:** every show, film, season and episode comes with its synopsis, runtime and cast.
+- **Franchises in one place:** cinematic universes and long-running series are grouped together, so you can tick off what you've seen in one go and spot what you missed.
+- **Picks made for you:** a For You page built from what you liked, finished and planned, with a reason for every suggestion.
+- **Your library, your way:** Watching, Planned, Watched and Dropped lists, plus a look back at what you've watched by genre.
+- **Upcoming seasons:** new seasons and episodes show their air dates until they're out.
+- **Your account everywhere:** sign in with Google, Apple or email and your library follows you to any device.
 
-- **Exact progress:** mark single episodes, whole seasons, or everything up to an episode, and save where you stopped inside one.
-- **Full details:** every show, film, season and episode has its synopsis, runtime, cast and credits.
-- **Franchise bundles:** cinematic universes grouped by release or story order, with phases you can mark in one tap.
-- **Picks for you:** recommendations from your history, gaps in franchises you've started, and what comes next.
-- **Library:** watching, watched, my list and dropped, with stats.
-- **Accounts:** Google, Apple and email sign-in through Firebase Authentication, with your library in Cloud Firestore.
-- **Sync:** MyAnimeList, Trakt and AniList, plus imports from Letterboxd and IMDb.
+## Get the app
 
-## Tech stack
+Android builds are on the [Releases](../../releases) page. Download the latest APK and open it on your phone to install. The iOS version builds from the same code and isn't published yet.
 
-| Area | Choice |
-| --- | --- |
-| Framework | Flutter (latest stable), Dart 3 |
-| State and DI | Riverpod 3 (`Notifier` and `AsyncNotifier`, no code generation) |
-| Navigation | go_router with a stateful shell for the tabs |
-| Backend | Firebase Authentication, Cloud Firestore |
-| Catalogue | TMDB API, with a bundled sample catalogue when no token is set |
-| Icons | Lucide for the interface, Font Awesome brand icons for brands |
+## Built with
+
+now Watching is a Flutter app for Android and iOS. Accounts and libraries live in Firebase, and movie and show data comes from TMDB.
 
 ## Architecture
 
@@ -45,56 +40,9 @@ lib/
 - Notifiers hold immutable state, call repositories and never touch Flutter widgets.
 - Repositories are the single source of truth for each kind of data and hide where it comes from.
 
-## Branches
+## Contributing
 
-| Branch | Purpose |
-| --- | --- |
-| `main` | Released versions. Every push builds the APK and publishes a GitHub release. |
-| `staging` | The next release candidate. |
-| `dev` | Integration branch. Finished features merge here. |
-| `feat-<name>` | One feature or fix each, branched from `dev`. |
-
-Changes always flow `feat-<name>` → `dev` → `staging` → `main` through pull requests. See [AGENTS.md](AGENTS.md) for the full rules.
-
-## Getting started
-
-```bash
-flutter pub get
-flutter run
-```
-
-### Configuration
-
-Configuration is passed at build time with `--dart-define`. Nothing secret is committed.
-
-| Key | Used for |
-| --- | --- |
-| `TMDB_READ_TOKEN` | TMDB API read access token. Without it the app uses the bundled sample catalogue. |
-| `FIREBASE_PROJECT_ID`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_STORAGE_BUCKET` | Firebase project |
-| `FIREBASE_ANDROID_API_KEY`, `FIREBASE_ANDROID_APP_ID` | Firebase Android app |
-| `FIREBASE_IOS_API_KEY`, `FIREBASE_IOS_APP_ID`, `FIREBASE_IOS_BUNDLE_ID` | Firebase iOS app |
-| `GOOGLE_SERVER_CLIENT_ID`, `GOOGLE_IOS_CLIENT_ID` | Google sign-in |
-| `APPLE_SIGN_IN` | Set to `true` once Sign in with Apple is set up. In CI it is a repository variable. |
-
-Without the Firebase keys the app runs in guest mode and keeps your library on the device.
-
-## Releases
-
-Every push to `main` builds a release APK with GitHub Actions and attaches it to a new release on the Releases tab, tagged with the version in `pubspec.yaml`.
-
-### Signing key
-
-Releases are signed with the key in the `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` secrets. Without them the APK uses a debug key, and a new version won't install over the old one.
-
-To create the key once:
-
-1. Create a fine-grained personal access token for this repository only, with **Secrets: Read and write** and a short expiry.
-2. Save it as a repository secret named `SIGNING_SETUP_TOKEN`.
-3. Run **Create signing key** from the Actions tab. It saves the four secrets and refuses to run if a key already exists.
-4. Download the `signing-key-backup` artifact, store it somewhere safe and private, then delete the artifact.
-5. Delete the `SIGNING_SETUP_TOKEN` secret and the token.
-
-Losing the key means existing installs can't be updated. If the app goes on Google Play, enrol in Play App Signing so this becomes an upload key that Google can reset.
+Want to build it yourself or send a change? [SETUP.md](SETUP.md) covers configuration, building and releases, and [AGENTS.md](AGENTS.md) has the branch and code rules.
 
 ## Credits
 
