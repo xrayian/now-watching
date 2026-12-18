@@ -60,4 +60,16 @@ void main() {
     expect(ids, isNot(contains('movie:2')));
     expect(ids, isNot(contains('movie:1')));
   });
+
+  test('similar picks remember the title they came from', () {
+    final r = Recommender(
+      titles: titles,
+      franchises: const [],
+      library: {
+        'movie:1': const TitleProgress(titleId: 'movie:1', movieWatched: true),
+      },
+    );
+    final pick = r.picks().singleWhere((p) => p.title.id == 'movie:9');
+    expect(pick.seed?.id, 'movie:1');
+  });
 }
