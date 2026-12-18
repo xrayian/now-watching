@@ -56,7 +56,7 @@ class LicencesScreen extends StatelessWidget {
             leading: Icon(LucideIcons.star, size: 22),
             title: Text('Review scores'),
             subtitle: Text(
-              'Anime scores from MyAnimeList via Jikan · IMDb and Rotten Tomatoes scores via OMDb',
+              'Anime scores from MyAnimeList and AniList · IMDb, Rotten Tomatoes and Metacritic scores via OMDb',
             ),
           ),
           const Divider(height: 24),

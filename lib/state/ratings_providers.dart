@@ -6,7 +6,10 @@ import '../domain/review_scores.dart';
 import 'catalog_providers.dart';
 
 final ratingsSourceProvider = Provider<RatingsSource>(
-  (ref) => RatingsSource(omdbKey: Env.hasOmdb ? Env.omdbApiKey : null),
+  (ref) => RatingsSource(
+    omdbKey: Env.hasOmdb ? Env.omdbApiKey : null,
+    malClientId: Env.hasMal ? Env.malClientId : null,
+  ),
 );
 
 final reviewScoresProvider = FutureProvider.family<ReviewScores, String>((

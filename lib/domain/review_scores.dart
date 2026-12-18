@@ -2,46 +2,115 @@ class ReviewScores {
   const ReviewScores({
     this.malScore,
     this.malUrl,
+    this.aniListScore,
+    this.aniListUrl,
     this.imdbId,
     this.imdbRating,
     this.imdbVotes,
     this.rottenTomatoes,
+    this.metacritic,
   });
 
   factory ReviewScores.fromJson(Map<String, dynamic> json) => ReviewScores(
     malScore: (json['malScore'] as num?)?.toDouble(),
     malUrl: json['malUrl'] as String?,
+    aniListScore: (json['aniListScore'] as num?)?.toInt(),
+    aniListUrl: json['aniListUrl'] as String?,
     imdbId: json['imdbId'] as String?,
     imdbRating: (json['imdbRating'] as num?)?.toDouble(),
     imdbVotes: (json['imdbVotes'] as num?)?.toInt(),
     rottenTomatoes: (json['rottenTomatoes'] as num?)?.toInt(),
+    metacritic: (json['metacritic'] as num?)?.toInt(),
   );
 
   final double? malScore;
   final String? malUrl;
+  final int? aniListScore;
+  final String? aniListUrl;
   final String? imdbId;
   final double? imdbRating;
   final int? imdbVotes;
   final int? rottenTomatoes;
+  final int? metacritic;
 
-  bool get isEmpty => malScore == null && imdbRating == null && rottenTomatoes == null;
+  String? get imdbUrl => imdbId == null ? null : 'https://www.imdb.com/title/$imdbId/';
+
+  bool get isEmpty =>
+      malScore == null &&
+      aniListScore == null &&
+      imdbRating == null &&
+      rottenTomatoes == null &&
+      metacritic == null;
 
   ReviewScores orElse(ReviewScores other) => ReviewScores(
     malScore: malScore ?? other.malScore,
     malUrl: malUrl ?? other.malUrl,
+    aniListScore: aniListScore ?? other.aniListScore,
+    aniListUrl: aniListUrl ?? other.aniListUrl,
     imdbId: imdbId ?? other.imdbId,
     imdbRating: imdbRating ?? other.imdbRating,
     imdbVotes: imdbVotes ?? other.imdbVotes,
     rottenTomatoes: rottenTomatoes ?? other.rottenTomatoes,
+    metacritic: metacritic ?? other.metacritic,
   );
 
   Map<String, dynamic> toJson() => {
     'malScore': ?malScore,
     'malUrl': ?malUrl,
+    'aniListScore': ?aniListScore,
+    'aniListUrl': ?aniListUrl,
     'imdbId': ?imdbId,
     'imdbRating': ?imdbRating,
     'imdbVotes': ?imdbVotes,
     'rottenTomatoes': ?rottenTomatoes,
+    'metacritic': ?metacritic,
+  };
+}
+
+Map<String, dynamic> malApiEntry(Map<String, dynamic> node) {
+  final alt = (node['alternative_titles'] as Map<String, dynamic>?) ?? const {};
+  final id = node['id'];
+  return {
+    'mal_id': id,
+    'url': 'https://myanimelist.net/anime/$id',
+    'title': node['title'],
+    'title_english': alt['en'],
+    'title_japanese': alt['ja'],
+    'title_synonyms': alt['synonyms'] ?? const <dynamic>[],
+    'type': switch (node['media_type']) {
+      'tv' => 'TV',
+      'movie' => 'Movie',
+      'ona' => 'ONA',
+      'ova' => 'OVA',
+      'special' => 'Special',
+      final Object? other => '$other',
+    },
+    'score': node['mean'],
+    'scored_by': node['num_scoring_users'],
+    'aired': {'from': node['start_date']},
+  };
+}
+
+Map<String, dynamic> aniListEntry(Map<String, dynamic> media) {
+  final titles = (media['title'] as Map<String, dynamic>?) ?? const {};
+  final start = (media['startDate'] as Map<String, dynamic>?) ?? const {};
+  return {
+    'id': media['id'],
+    'url': media['siteUrl'],
+    'title': titles['romaji'],
+    'title_english': titles['english'],
+    'title_japanese': titles['native'],
+    'title_synonyms': media['synonyms'] ?? const <dynamic>[],
+    'type': switch (media['format']) {
+      'TV' || 'TV_SHORT' => 'TV',
+      'MOVIE' => 'Movie',
+      'ONA' => 'ONA',
+      'OVA' => 'OVA',
+      final Object? other => '$other',
+    },
+    'score': media['averageScore'],
+    'scored_by': media['popularity'],
+    'year': start['year'],
   };
 }
 

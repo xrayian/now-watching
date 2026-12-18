@@ -1,9 +1,10 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:simple_icons/simple_icons.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/palette.dart';
 import '../../app/theme.dart';
@@ -853,26 +854,43 @@ class _Scores extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final scores = ref.watch(reviewScoresProvider(title.id)).value;
     final pills = [
-      if (title.score case final s? when title.votes >= 30)
-        _ScorePill(
-          label: 'TMDB',
-          value: s.toStringAsFixed(1),
-          semantics: 'TMDB score ${s.toStringAsFixed(1)} out of 10',
-        ),
       if (scores?.imdbRating case final r?)
         _ScorePill(
-          label: 'IMDb',
-          icon: FontAwesomeIcons.imdb,
+          icon: SimpleIcons.imdb,
+          color: const Color(0xFFF5C518),
           value: r.toStringAsFixed(1),
+          url: scores?.imdbUrl,
           semantics: 'IMDb rating ${r.toStringAsFixed(1)} out of 10',
         ),
       if (scores?.rottenTomatoes case final r?)
-        _ScorePill(label: 'RT', value: '$r%', semantics: 'Rotten Tomatoes $r percent'),
+        _ScorePill(
+          icon: SimpleIcons.rottentomatoes,
+          color: const Color(0xFFFA320A),
+          value: '$r%',
+          semantics: 'Rotten Tomatoes $r percent',
+        ),
+      if (scores?.metacritic case final m?)
+        _ScorePill(
+          icon: SimpleIcons.metacritic,
+          color: Palette.text,
+          value: '$m',
+          semantics: 'Metacritic $m out of 100',
+        ),
       if (scores?.malScore case final m?)
         _ScorePill(
-          label: 'MAL',
+          icon: SimpleIcons.myanimelist,
+          color: Palette.text,
           value: m.toStringAsFixed(2),
+          url: scores?.malUrl,
           semantics: 'MyAnimeList score ${m.toStringAsFixed(2)} out of 10',
+        ),
+      if (scores?.aniListScore case final a?)
+        _ScorePill(
+          icon: SimpleIcons.anilist,
+          color: const Color(0xFF02A9FF),
+          value: '$a%',
+          url: scores?.aniListUrl,
+          semantics: 'AniList score $a percent',
         ),
     ];
     return AnimatedSize(
@@ -891,51 +909,62 @@ class _Scores extends ConsumerWidget {
 
 class _ScorePill extends StatelessWidget {
   const _ScorePill({
-    required this.label,
+    required this.icon,
+    required this.color,
     required this.value,
     required this.semantics,
-    this.icon,
+    this.url,
   });
 
-  final String label;
+  final IconData icon;
+  final Color color;
   final String value;
   final String semantics;
-  final FaIconData? icon;
+  final String? url;
+
+  Future<void> _open() async {
+    final uri = Uri.tryParse(url ?? '');
+    if (uri == null) return;
+    try {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } on Exception {
+      return;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final link = url != null;
     return Semantics(
       label: semantics,
+      button: link,
       excludeSemantics: true,
-      child: Container(
-        height: 26,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        decoration: BoxDecoration(
-          color: Palette.surface,
+      child: Material(
+        color: Palette.surface,
+        shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: Palette.outline),
+          side: const BorderSide(color: Palette.outline),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon case final i?)
-              FaIcon(i, size: 16, color: Palette.text)
-            else
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.4,
-                  color: Palette.textMuted,
-                ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: link ? _open : null,
+          child: SizedBox(
+            height: 26,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 15, color: color),
+                  const SizedBox(width: 6),
+                  Text(
+                    value,
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Palette.text),
+                  ),
+                ],
               ),
-            const SizedBox(width: 5),
-            Text(
-              value,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Palette.text),
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -953,9 +982,10 @@ class _Details extends ConsumerWidget {
     final scores = ref.watch(reviewScoresProvider(title.id)).value;
     final credits = [
       if (title.posterPath != null || title.backdropPath != null) 'Title data and artwork from TMDB',
-      if (scores?.malScore != null) 'Anime scores from MyAnimeList via Jikan',
-      if (scores?.imdbRating != null || scores?.rottenTomatoes != null)
-        'IMDb and Rotten Tomatoes scores via OMDb',
+      if (scores?.malScore != null) 'Anime scores from MyAnimeList',
+      if (scores?.aniListScore != null) 'Anime scores from AniList',
+      if (scores?.imdbRating != null || scores?.rottenTomatoes != null || scores?.metacritic != null)
+        'IMDb, Rotten Tomatoes and Metacritic scores via OMDb',
     ];
     final rows = [
       ('Type', title.kindLabel),

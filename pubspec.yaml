@@ -25,6 +25,7 @@ dependencies:
   material_ui: ^1.14.0
   path_provider: ^2.1.6
   shared_preferences: ^2.5.0
+  simple_icons: any
   url_launcher: ^6.3.3
 
 dev_dependencies:
