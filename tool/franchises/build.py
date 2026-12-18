@@ -20,7 +20,7 @@ def get(path, **query):
     url = f"{API}{path}?{urllib.parse.urlencode(query)}"
     request = urllib.request.Request(
         url,
-        headers={"Authorization": f"Bearer {TOKEN}", "Accept": "application/json", "User-Agent": "my-watch-history-franchises/1.0"},
+        headers={"Authorization": f"Bearer {TOKEN}", "Accept": "application/json", "User-Agent": "now-watching-franchises/1.0"},
     )
     for attempt in range(4):
         try:
