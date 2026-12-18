@@ -1,14 +1,16 @@
 import '../../domain/franchise.dart';
+import '../../domain/franchise_feed.dart';
 import '../../domain/media_title.dart';
 import '../../domain/shelf.dart';
 import '../sources/asset_catalog_source.dart';
 import '../sources/tmdb_catalog_source.dart';
 
 class CatalogRepository {
-  CatalogRepository({required this.assets, this.tmdb});
+  CatalogRepository({required this.assets, this.tmdb, this.remoteFranchises});
 
   final AssetCatalogSource assets;
   final TmdbCatalogSource? tmdb;
+  final Future<FranchiseFeed?> Function()? remoteFranchises;
 
   bool get usesTmdb => tmdb != null;
 
@@ -16,7 +18,18 @@ class CatalogRepository {
 
   Future<AssetCatalog> bundled() => assets.load();
 
-  Future<List<Franchise>> franchises() async => (await assets.load()).franchises;
+  Future<List<Franchise>> franchises() async {
+    final curated = (await assets.load()).franchises;
+    var feed = await assets.franchiseFeed();
+    final remote = await remoteFranchises?.call();
+    if (remote != null && remote.isNewerThan(feed)) feed = remote;
+    final byId = {for (final c in curated) c.id: c};
+    final merged = [
+      for (final f in feed.franchises)
+        if (byId.remove(f.id) case final c?) f.mergedWith(c) else f,
+    ];
+    return [...merged, ...byId.values];
+  }
 
   Future<MediaTitle?> summary(String id) =>
       _merged(id, (source) => source.summary(id));

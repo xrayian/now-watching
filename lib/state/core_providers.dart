@@ -7,6 +7,7 @@ import '../data/repositories/catalog_repository.dart';
 import '../data/repositories/firebase_auth_repository.dart';
 import '../data/repositories/local_auth_repository.dart';
 import '../data/sources/asset_catalog_source.dart';
+import '../data/sources/firestore_franchise_source.dart';
 import '../data/sources/tmdb_catalog_source.dart';
 import '../data/stores/firestore_library_store.dart';
 import '../data/stores/library_store.dart';
@@ -41,5 +42,6 @@ final catalogRepositoryProvider = Provider<CatalogRepository>(
   (ref) => CatalogRepository(
     assets: AssetCatalogSource(),
     tmdb: Env.hasTmdb ? TmdbCatalogSource(readToken: Env.tmdbReadToken) : null,
+    remoteFranchises: ref.watch(firebaseReadyProvider) ? FirestoreFranchiseSource().fetch : null,
   ),
 );
