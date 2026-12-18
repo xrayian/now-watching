@@ -27,6 +27,7 @@ import '../../widgets/user_avatar.dart';
 import '../shell/tab_reselect.dart';
 import '../franchise/franchise_card.dart';
 import 'home_providers.dart';
+import 'spotlight_row.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -195,7 +196,9 @@ class _Content extends StatelessWidget {
         for (final (i, row) in feed.rows.indexed)
           FadeSlideIn(
             delay: Duration(milliseconds: 90 + 30 * i),
-            child: PosterRow(heading: row.heading, titles: row.titles),
+            child: row.isSingle
+                ? SpotlightRow(heading: row.heading, title: row.titles.single)
+                : PosterRow(heading: row.heading, titles: row.titles),
           ),
         if (filter == HomeFilter.all) const _PopularFranchises(),
         if (filter == HomeFilter.all)
