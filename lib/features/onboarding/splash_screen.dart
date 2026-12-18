@@ -11,9 +11,37 @@ class SplashScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Palette.black,
       body: Center(
-        child: Text(
-          'My Watch History',
-          style: AppTheme.display(28).copyWith(color: Palette.accent),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 10,
+                  height: 10,
+                  decoration: const BoxDecoration(
+                    color: Palette.brand,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'now',
+                  style: AppTheme.display(
+                    22,
+                    weight: FontWeight.w500,
+                  ).copyWith(color: Palette.brand),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Watching',
+              style: AppTheme.display(38, spacing: -0.8),
+            ),
+          ],
         ),
       ),
     );

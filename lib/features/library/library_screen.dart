@@ -28,6 +28,7 @@ class LibraryScreen extends ConsumerWidget {
     listenScrollToTop(ref, context, 3);
     final view = ref.watch(libraryViewProvider);
     final segment = ref.watch(librarySegmentProvider);
+    final tabsHeight = 52 + (MediaQuery.textScalerOf(context).scale(14) - 14).clamp(0.0, 20.0) * 1.5;
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -52,16 +53,31 @@ class LibraryScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: UnderlineTabs<LibrarySegment>(
-                      options: [
-                        for (final s in LibrarySegment.values)
-                          (s, '${s.label} ${data.segments[s]!.length}'),
-                      ],
-                      selected: segment,
-                      onSelected: ref.read(librarySegmentProvider.notifier).select,
+                const SliverToBoxAdapter(child: SizedBox(height: 8)),
+                SliverAppBar(
+                  primary: false,
+                  floating: true,
+                  snap: true,
+                  automaticallyImplyLeading: false,
+                  toolbarHeight: 0,
+                  backgroundColor: Palette.black,
+                  surfaceTintColor: Colors.transparent,
+                  scrolledUnderElevation: 0,
+                  bottom: PreferredSize(
+                    preferredSize: Size.fromHeight(tabsHeight),
+                    child: SizedBox(
+                      height: tabsHeight,
+                      child: Align(
+                        alignment: Alignment.bottomLeft,
+                        child: UnderlineTabs<LibrarySegment>(
+                          options: [
+                            for (final s in LibrarySegment.values)
+                              (s, '${s.label} ${data.segments[s]!.length}'),
+                          ],
+                          selected: segment,
+                          onSelected: ref.read(librarySegmentProvider.notifier).select,
+                        ),
+                      ),
                     ),
                   ),
                 ),

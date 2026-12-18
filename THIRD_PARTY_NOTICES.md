@@ -1,6 +1,6 @@
 # Third-party notices
 
-My Watch History uses the following open source work. The full licence texts ship with the app and appear under Library > Licences.
+now Watching uses the following open source work. The full licence texts ship with the app and appear under Library > Licences.
 
 ## Lucide icons
 

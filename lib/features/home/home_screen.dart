@@ -39,6 +39,7 @@ class HomeScreen extends ConsumerWidget {
     final filter = ref.watch(homeFilterProvider);
     final name = ref.watch(authStateProvider.select((s) => s.value?.firstName ?? 'you'));
     final top = MediaQuery.paddingOf(context).top;
+    final chipsHeight = 48 + (MediaQuery.textScalerOf(context).scale(14) - 14).clamp(0.0, 16.0);
     return RefreshIndicator(
       color: Palette.accent,
       edgeOffset: top,
@@ -61,49 +62,58 @@ class HomeScreen extends ConsumerWidget {
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(16, top + 4, 4, 0),
-              child: SizedBox(
-                height: 48,
-                child: Row(
-                  children: [
-                    Semantics(
-                      button: true,
-                      label: 'Your library',
-                      child: Pressable(
-                        onTap: () => context.go('/library'),
-                        child: const UserAvatar(size: 36),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'Hi, $name',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTheme.display(20),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: 'Search',
-                      iconSize: 22,
-                      icon: const Icon(LucideIcons.search),
-                      onPressed: () => context.go('/search'),
-                    ),
-                  ],
+          SliverAppBar(
+            floating: true,
+            snap: true,
+            automaticallyImplyLeading: false,
+            backgroundColor: Palette.black,
+            surfaceTintColor: Colors.transparent,
+            scrolledUnderElevation: 0,
+            toolbarHeight: 52,
+            titleSpacing: 16,
+            title: Row(
+              children: [
+                Semantics(
+                  button: true,
+                  label: 'Your library',
+                  child: Pressable(
+                    onTap: () => context.go('/library'),
+                    child: const UserAvatar(size: 36),
+                  ),
                 ),
-              ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Hi, $name',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTheme.display(20),
+                  ),
+                ),
+              ],
             ),
-          ),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: ChoiceRow<HomeFilter>(
-                outlined: true,
-                options: [for (final f in HomeFilter.values) (f, f.label)],
-                selected: filter,
-                onSelected: ref.read(homeFilterProvider.notifier).select,
+            actions: [
+              IconButton(
+                tooltip: 'Search',
+                iconSize: 22,
+                icon: const Icon(LucideIcons.search),
+                onPressed: () => context.go('/search'),
+              ),
+              const SizedBox(width: 4),
+            ],
+            bottom: PreferredSize(
+              preferredSize: Size.fromHeight(chipsHeight),
+              child: SizedBox(
+                height: chipsHeight,
+                child: Align(
+                  alignment: Alignment.bottomLeft,
+                  child: ChoiceRow<HomeFilter>(
+                    outlined: true,
+                    options: [for (final f in HomeFilter.values) (f, f.label)],
+                    selected: filter,
+                    onSelected: ref.read(homeFilterProvider.notifier).select,
+                  ),
+                ),
               ),
             ),
           ),

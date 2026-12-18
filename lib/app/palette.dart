@@ -14,6 +14,7 @@ abstract final class Palette {
   static const textMuted = Color(0xFFA3A3A3);
   static const textFaint = Color(0xFF8C8C8C);
   static const chipLight = Color(0xFFF2F2F2);
+  static const brand = Color(0xFF3D8BFF);
   static AccentScheme _scheme = AccentScheme.all.first;
   static AccentScheme get scheme => _scheme;
   static void use(AccentScheme scheme) => _scheme = scheme;
