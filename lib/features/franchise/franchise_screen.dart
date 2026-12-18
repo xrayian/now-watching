@@ -45,7 +45,7 @@ class FranchiseScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final franchise = ref.watch(franchiseProvider(id));
-    final titles = ref.watch(knownTitlesProvider);
+    final titles = ref.watch(franchiseTitlesProvider(id));
     return Scaffold(
       body: AsyncView(
         value: franchise,
@@ -70,7 +70,7 @@ class FranchiseScreen extends ConsumerWidget {
           }
           return AsyncView(
             value: titles,
-            onRetry: () => ref.invalidate(knownTitlesProvider),
+            onRetry: () => ref.invalidate(franchiseTitlesProvider(id)),
             builder: (all) => _FranchiseBody(franchise: f, titles: all),
           );
         },
@@ -109,18 +109,19 @@ class _FranchiseBody extends ConsumerWidget {
       slivers: [
         SliverToBoxAdapter(
           child: SizedBox(
-            height: 196 + top,
+            height: (franchise.backdrop == null ? 196 : 260) + top,
             child: Stack(
               fit: StackFit.expand,
               children: [
                 GradientArt(colors: franchise.palette),
+                if (franchise.backdrop case final url?) NetImage(url: url),
                 const DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [Color(0x00000000), Palette.black],
-                      stops: [0.3, 1],
+                      colors: [Color(0x33000000), Palette.black],
+                      stops: [0.2, 1],
                     ),
                   ),
                 ),
@@ -143,9 +144,22 @@ class _FranchiseBody extends ConsumerWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(franchise.name, style: AppTheme.display(30)),
-                      if (franchise.subtitle.isNotEmpty) ...[
+                      if (franchise.subtitle.isNotEmpty || franchise.years.isNotEmpty) ...[
                         const SizedBox(height: 4),
-                        Text(franchise.subtitle, style: text.bodySmall?.copyWith(color: Palette.textSoft)),
+                        Text(
+                          [
+                            if (franchise.subtitle.isNotEmpty) franchise.subtitle,
+                            if (franchise.years.isNotEmpty) franchise.years,
+                          ].join(' · '),
+                          style: text.bodySmall?.copyWith(color: Palette.textSoft),
+                        ),
+                      ],
+                      if (franchise.genres.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          franchise.genres.take(3).join(' · '),
+                          style: text.bodySmall?.copyWith(color: Palette.textMuted),
+                        ),
                       ],
                     ],
                   ),

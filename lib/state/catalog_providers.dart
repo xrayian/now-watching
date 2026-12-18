@@ -81,3 +81,21 @@ final titleArtProvider = FutureProvider.family<({String? poster, String? backdro
   final t = await ref.watch(titleSummaryProvider(id).future);
   return (poster: t?.posterPath, backdrop: t?.backdropPath);
 });
+
+final franchiseTitlesProvider = FutureProvider.family<Map<String, MediaTitle>, String>((
+  ref,
+  id,
+) async {
+  final franchise = await ref.watch(franchiseProvider(id).future);
+  if (franchise == null) return const {};
+  final known = await ref.watch(knownTitlesProvider.future);
+  final missing = franchise.items.where((i) => !known.containsKey(i)).toList();
+  final fetched = await Future.wait([
+    for (final i in missing) ref.watch(titleSummaryProvider(i).future),
+  ]);
+  return {
+    for (final i in franchise.items)
+      if (known[i] case final t?) i: t,
+    for (final t in fetched.nonNulls) t.id: t,
+  };
+});

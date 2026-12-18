@@ -8,13 +8,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/palette.dart';
 import '../../app/theme.dart';
-import '../../domain/franchise.dart';
 import '../../domain/media_title.dart';
 import '../../domain/progress.dart';
 import '../../domain/recommender.dart';
 import '../../domain/shelf.dart';
 import '../../state/catalog_providers.dart';
 import '../../state/core_providers.dart';
+import '../../state/franchise_providers.dart';
 import '../../state/library_notifier.dart';
 import '../../widgets/choice_chips.dart';
 import '../../widgets/feedback.dart';
@@ -26,6 +26,7 @@ import '../../widgets/progress_line.dart';
 import '../../widgets/states.dart';
 import '../../widgets/user_avatar.dart';
 import '../shell/tab_reselect.dart';
+import '../franchise/franchise_card.dart';
 import 'home_providers.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -172,22 +173,7 @@ class _Content extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (filter == HomeFilter.franchises) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SectionHeading('Your franchises', top: 16),
-          for (final (i, f) in feed.franchises.indexed)
-            FadeSlideIn(
-              delay: Duration(milliseconds: 40 * i),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: FranchiseCard(franchise: f, height: 132),
-              ),
-            ),
-        ],
-      );
-    }
+    if (filter == HomeFilter.franchises) return const _FranchiseHub();
     final groups = <String, List<MediaTitle>>{};
     for (final Pick p in feed.picks) {
       groups.putIfAbsent(p.reason, () => []).add(p.title);
@@ -206,8 +192,7 @@ class _Content extends StatelessWidget {
             delay: Duration(milliseconds: 90 + 30 * i),
             child: PosterRow(heading: e.key, titles: e.value),
           ),
-        if (filter == HomeFilter.all && feed.franchises.isNotEmpty)
-          _FranchiseRow(franchises: feed.franchises),
+        if (filter == HomeFilter.all) const _PopularFranchises(),
         if (filter == HomeFilter.all)
           PosterRow(heading: 'Popular right now', titles: feed.trending),
         for (final shelf in filter.shelves) _ShelfRow(shelf: shelf),
@@ -685,128 +670,67 @@ class _SmallAction extends StatelessWidget {
   }
 }
 
-class _FranchiseRow extends StatelessWidget {
-  const _FranchiseRow({required this.franchises});
-
-  final List<Franchise> franchises;
+class _FranchiseHub extends ConsumerWidget {
+  const _FranchiseHub();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final all = ref.watch(franchiseStandingsProvider);
+    final continuing = ref.watch(continuingFranchisesProvider).value ?? const [];
+    final personal = ref.watch(personalFranchisesProvider).value ?? const [];
+    final popular = ref.watch(popularFranchisesProvider).value ?? const [];
+    if (all.isLoading && !all.hasValue) return const _LoadingRow();
+    final count = all.value?.length ?? 0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionHeading('Your franchises'),
-        SizedBox(
-          height: 132,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            itemCount: franchises.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 8),
-            itemBuilder: (_, i) => SizedBox(width: 248, child: FranchiseCard(franchise: franchises[i])),
-          ),
+        if (continuing.isNotEmpty) ...[
+          const SectionHeading('Continue your franchises', top: 16),
+          for (final (i, s) in continuing.indexed)
+            FadeSlideIn(
+              delay: Duration(milliseconds: 40 * i),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: FranchiseCard(franchise: s.franchise, height: 132),
+              ),
+            ),
+        ],
+        FadeSlideIn(
+          delay: const Duration(milliseconds: 60),
+          child: FranchiseRow(heading: 'Picked for you', standings: personal),
         ),
+        FadeSlideIn(
+          delay: const Duration(milliseconds: 90),
+          child: FranchiseRow(heading: 'Top 10 franchises', standings: popular, ranked: true),
+        ),
+        if (count > 0)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
+            child: SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () => context.push('/franchises'),
+                icon: const Icon(LucideIcons.layers, size: 18),
+                label: Text('Browse all $count franchises'),
+              ),
+            ),
+          ),
       ],
     );
   }
 }
 
-class FranchiseCard extends ConsumerWidget {
-  const FranchiseCard({required this.franchise, this.height, super.key});
-
-  final Franchise franchise;
-  final double? height;
+class _PopularFranchises extends ConsumerWidget {
+  const _PopularFranchises();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final library = ref.watch(libraryProvider.select((s) => s.entries));
-    final titles = ref.watch(knownTitlesProvider).value ?? const {};
-    bool done(String id) {
-      final p = library[id];
-      final t = titles[id];
-      if (t != null) return t.isWatched(p);
-      return p?.movieWatched ?? false;
-    }
-
-    final watched = franchise.items.where(done).length;
-    final total = franchise.items.length;
-    final nextId = franchise.items.where((id) => !done(id)).firstOrNull;
-    final nextName = nextId == null ? null : titles[nextId]?.label;
-    final status = [
-      '$watched of $total watched',
-      if (nextName != null) 'Next: $nextName',
-    ].join(' · ');
-    return Semantics(
-      button: true,
-      label: '${franchise.name}, $status',
-      excludeSemantics: true,
-      child: Pressable(
-        scale: 0.97,
-        onTap: () => context.push('/franchise/${franchise.id}'),
-        child: SizedBox(
-          height: height,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                GradientArt(colors: franchise.palette),
-                const DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Color(0x00000000), Color(0x8C000000)],
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          const Icon(LucideIcons.layers, size: 14, color: Palette.textSoft),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              franchise.subtitle.isEmpty ? 'Franchise' : franchise.subtitle,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: Palette.textSoft,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const Spacer(),
-                      Text(
-                        franchise.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTheme.display(18),
-                      ),
-                      const SizedBox(height: 8),
-                      SegmentedProgress(done: [for (final id in franchise.items) done(id)]),
-                      const SizedBox(height: 6),
-                      Text(
-                        status,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 12, color: Palette.textSoft),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+    final popular = ref.watch(popularFranchisesProvider).value ?? const [];
+    return FranchiseRow(
+      heading: 'Popular franchises',
+      standings: popular,
+      ranked: true,
+      trailing: SeeAllButton(onTap: () => context.push('/franchises')),
     );
   }
 }

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../features/for_you/for_you_screen.dart';
 import '../features/franchise/franchise_screen.dart';
+import '../features/franchise/franchises_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/library/library_screen.dart';
 import '../features/licences/licences_screen.dart';
@@ -90,6 +91,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/title/:id',
         builder: (_, state) => TitleScreen(id: state.pathParameters['id']!),
       ),
+      GoRoute(path: '/franchises', builder: (_, _) => const FranchisesScreen()),
       GoRoute(
         path: '/franchise/:id',
         builder: (_, state) =>

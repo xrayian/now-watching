@@ -127,11 +127,13 @@ class DiaryMonth {
 }
 
 class WatchDiary {
-  const WatchDiary({required this.months, required this.recent, required this.topGenre});
+  const WatchDiary({required this.months, required this.genres, required this.total});
 
   final List<DiaryMonth> months;
-  final List<({DateTime month, int count})> recent;
-  final String? topGenre;
+  final List<({String name, int count})> genres;
+  final int total;
+
+  String? get topGenre => genres.firstOrNull?.name;
 
   bool get isEmpty => months.isEmpty;
 }
@@ -171,15 +173,11 @@ final watchDiaryProvider = FutureProvider<WatchDiary>((ref) async {
       ),
   ];
 
-  final now = DateTime.now();
-  final recent = [
-    for (var i = 5; i >= 0; i--)
-      (
-        month: DateTime(now.year, now.month - i),
-        count: grouped[DateTime(now.year, now.month - i)]?.length ?? 0,
-      ),
-  ];
-
-  final top = genres.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
-  return WatchDiary(months: months, recent: recent, topGenre: top.firstOrNull?.key);
+  final top = genres.entries.toList()
+    ..sort((a, b) => b.value != a.value ? b.value.compareTo(a.value) : a.key.compareTo(b.key));
+  return WatchDiary(
+    months: months,
+    genres: [for (final g in top.take(5)) (name: g.key, count: g.value)],
+    total: watched.length,
+  );
 });

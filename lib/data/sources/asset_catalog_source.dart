@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 
 import '../../domain/franchise.dart';
+import '../../domain/franchise_feed.dart';
 import '../../domain/media_title.dart';
 import '../../domain/shelf.dart';
 import 'catalog_source.dart';
@@ -18,11 +19,24 @@ class AssetCatalogSource implements CatalogSource {
   AssetCatalogSource({AssetBundle? bundle}) : _bundle = bundle ?? rootBundle;
 
   static const path = 'assets/catalog/sample_catalog.json';
+  static const franchisesPath = 'assets/catalog/franchises.json';
 
   final AssetBundle _bundle;
   Future<AssetCatalog>? _catalog;
 
+  Future<FranchiseFeed>? _feed;
+
   Future<AssetCatalog> load() => _catalog ??= _read();
+
+  Future<FranchiseFeed> franchiseFeed() => _feed ??= _readFeed();
+
+  Future<FranchiseFeed> _readFeed() async {
+    try {
+      return FranchiseFeed.parse(await _bundle.loadString(franchisesPath));
+    } on Exception {
+      return FranchiseFeed.empty;
+    }
+  }
 
   Future<AssetCatalog> _read() async {
     final raw = jsonDecode(await _bundle.loadString(path)) as Map<String, dynamic>;
