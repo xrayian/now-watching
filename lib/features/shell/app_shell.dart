@@ -1,6 +1,5 @@
 import 'dart:ui' show ImageFilter;
 
-import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,17 +10,10 @@ import '../../app/palette.dart';
 import '../../widgets/motion.dart';
 import 'tab_reselect.dart';
 
-class AppShell extends ConsumerStatefulWidget {
+class AppShell extends ConsumerWidget {
   const AppShell({required this.shell, super.key});
 
   final StatefulNavigationShell shell;
-
-  @override
-  ConsumerState<AppShell> createState() => _AppShellState();
-}
-
-class _AppShellState extends ConsumerState<AppShell> {
-  bool _navVisible = true;
 
   static const _items = [
     (LucideIcons.house, 'Home'),
@@ -30,28 +22,9 @@ class _AppShellState extends ConsumerState<AppShell> {
     (LucideIcons.libraryBig, 'Library'),
   ];
 
-  void _showNav(bool visible) {
-    if (visible != _navVisible) setState(() => _navVisible = visible);
-  }
-
-  bool _onScroll(ScrollNotification n) {
-    if (n.metrics.axis != Axis.vertical) return false;
-    if (n.metrics.pixels <= n.metrics.minScrollExtent + 8) {
-      _showNav(true);
-    } else if (n is UserScrollNotification) {
-      if (n.direction == ScrollDirection.reverse) _showNav(false);
-      if (n.direction == ScrollDirection.forward) _showNav(true);
-    } else if (n is ScrollEndNotification && n.metrics.extentAfter < 24) {
-      _showNav(true);
-    }
-    return false;
-  }
-
   @override
-  Widget build(BuildContext context) {
-    final shell = widget.shell;
+  Widget build(BuildContext context, WidgetRef ref) {
     void select(int index) {
-      _showNav(true);
       HapticFeedback.selectionClick();
       if (index == shell.currentIndex) {
         ref.read(tabReselectProvider.notifier).tap(index);
@@ -64,33 +37,16 @@ class _AppShellState extends ConsumerState<AppShell> {
     return PopScope(
       canPop: shell.currentIndex == 0,
       onPopInvokedWithResult: (didPop, _) {
-        if (didPop) return;
-        _showNav(true);
-        shell.goBranch(0);
+        if (!didPop) shell.goBranch(0);
       },
       child: Scaffold(
         backgroundColor: Palette.black,
         extendBody: true,
-        body: NotificationListener<ScrollNotification>(
-          onNotification: _onScroll,
-          child: shell,
-        ),
-        bottomNavigationBar: AnimatedSlide(
-          offset: _navVisible ? Offset.zero : const Offset(0, 1.2),
-          duration: Motion.of(context, Motion.medium),
-          curve: Motion.decelerate,
-          child: AnimatedOpacity(
-            opacity: _navVisible ? 1 : 0,
-            duration: Motion.of(context, Motion.medium),
-            child: IgnorePointer(
-              ignoring: !_navVisible,
-              child: _GlassNav(
-                items: _items,
-                index: shell.currentIndex,
-                onSelect: select,
-              ),
-            ),
-          ),
+        body: shell,
+        bottomNavigationBar: _GlassNav(
+          items: _items,
+          index: shell.currentIndex,
+          onSelect: select,
         ),
       ),
     );
