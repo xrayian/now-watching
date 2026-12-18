@@ -1,0 +1,54 @@
+name: Franchises
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+  push:
+    paths:
+      - "tool/franchises/**"
+      - ".github/workflows/franchises.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: franchises-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build franchise rankings
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Build from TMDB
+        env:
+          TMDB_READ_TOKEN: ${{ secrets.TMDB_READ_TOKEN }}
+        run: python tool/franchises/build.py franchises.json
+      - name: Summary
+        run: |
+          echo "## Franchise rankings" >> "$GITHUB_STEP_SUMMARY"
+          jq -r '.franchises[:20][] | "\(.rank). \(.name) (\(.items | length) titles, \(.popularity))"' franchises.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: franchises
+          path: |
+            franchises.json
+            franchises-report.txt
+          retention-days: 14
+      - name: Publish to Firestore
+        if: github.ref == 'refs/heads/main' && github.event_name != 'push'
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "FIREBASE_SERVICE_ACCOUNT is not set, so the app keeps its bundled rankings." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          pip install --quiet firebase-admin==6.*
+          python tool/franchises/publish.py franchises.json
