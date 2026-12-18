@@ -23,6 +23,7 @@ import '../../widgets/poster_art.dart';
 import '../../widgets/poster_card.dart';
 import '../../widgets/progress_line.dart';
 import '../../widgets/states.dart';
+import 'cast_and_crew.dart';
 import 'episode_sheet.dart';
 import 'title_view_notifier.dart';
 
@@ -164,18 +165,6 @@ class _TitleBody extends ConsumerWidget {
               _PrimaryActions(title: title, progress: p),
               const SizedBox(height: 16),
               _Overview(text: title.overview),
-              if (title.credit case final credit?) ...[
-                const SizedBox(height: 10),
-                Text(
-                  '${title.creditLabel ?? 'By'}: $credit',
-                  style: text.bodySmall?.copyWith(color: Palette.textMuted),
-                ),
-              ],
-              if (title.cast.isNotEmpty)
-                Text(
-                  'Starring: ${title.cast.take(3).join(', ')}',
-                  style: text.bodySmall?.copyWith(color: Palette.textMuted),
-                ),
               const SizedBox(height: 8),
               _SecondaryActions(title: title, progress: p),
               if (franchise != null)
@@ -244,6 +233,7 @@ class _TitleBody extends ConsumerWidget {
             ],
           ),
         ),
+        SliverToBoxAdapter(child: CastAndCrew(title: title)),
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),

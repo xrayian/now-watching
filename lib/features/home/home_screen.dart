@@ -26,6 +26,7 @@ import '../../widgets/states.dart';
 import '../../widgets/user_avatar.dart';
 import '../shell/tab_reselect.dart';
 import '../franchise/franchise_card.dart';
+import 'fan_rows.dart';
 import 'home_providers.dart';
 import 'spotlight_row.dart';
 
@@ -201,6 +202,7 @@ class _Content extends StatelessWidget {
                 ? SpotlightRow(heading: row.heading, title: row.titles.single)
                 : PosterRow(heading: row.heading, titles: row.titles),
           ),
+        FanRows(filter: filter),
         if (filter == HomeFilter.all) const _PopularFranchises(),
         if (filter == HomeFilter.all)
           PosterRow(heading: 'Popular right now', titles: feed.trending),
