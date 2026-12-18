@@ -30,6 +30,13 @@ jobs:
         env:
           TMDB_READ_TOKEN: ${{ secrets.TMDB_READ_TOKEN }}
         run: python tool/franchises/build.py franchises.json
+      - name: Show output
+        run: |
+          cat franchises-report.txt
+          echo "::group::franchises.json"
+          cat franchises.json
+          echo
+          echo "::endgroup::"
       - name: Summary
         run: |
           echo "## Franchise rankings" >> "$GITHUB_STEP_SUMMARY"
