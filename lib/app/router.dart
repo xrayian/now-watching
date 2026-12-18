@@ -15,6 +15,7 @@ import '../features/onboarding/taste_screen.dart';
 import '../features/onboarding/welcome_screen.dart';
 import '../features/search/search_screen.dart';
 import '../features/shell/app_shell.dart';
+import '../features/sync/import_screen.dart';
 import '../features/sync/sync_screen.dart';
 import '../features/title/title_screen.dart';
 import '../state/core_providers.dart';
@@ -98,6 +99,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             FranchiseScreen(id: state.pathParameters['id']!),
       ),
       GoRoute(path: '/sync', builder: (_, _) => const SyncScreen()),
+      GoRoute(path: '/import', builder: (_, _) => const ImportScreen()),
       GoRoute(path: '/licences', builder: (_, _) => const LicencesScreen()),
     ],
   );

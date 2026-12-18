@@ -366,6 +366,33 @@ class TmdbCatalogSource implements CatalogSource {
     return _list(json);
   }
 
+  Future<MediaTitle?> findByImdb(String imdbId) async {
+    final json = await _get('/find/$imdbId', {'external_source': 'imdb_id'});
+    for (final (key, type) in const [('movie_results', 'movie'), ('tv_results', 'tv')]) {
+      for (final r in (json[key] as List<dynamic>?) ?? []) {
+        final m = r as Map<String, dynamic>;
+        final id = '$type:${m['id']}';
+        return _summaries[id] ?? _lite(id, type, m);
+      }
+    }
+    return null;
+  }
+
+  Future<List<MediaTitle>> searchTyped(
+    String query, {
+    required bool series,
+    String? year,
+  }) async {
+    if (query.trim().isEmpty) return const [];
+    final type = series ? 'tv' : 'movie';
+    final json = await _get('/search/$type', {
+      'query': query.trim(),
+      'include_adult': 'false',
+      if (year != null && year.isNotEmpty) (series ? 'first_air_date_year' : 'year'): year,
+    });
+    return _list(json, kind: type);
+  }
+
   List<MediaTitle> _list(Map<String, dynamic> json, {String? kind}) {
     final out = <MediaTitle>[];
     for (final r in (json['results'] as List<dynamic>?) ?? []) {
