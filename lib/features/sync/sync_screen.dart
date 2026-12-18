@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -152,18 +154,18 @@ class SyncScreen extends ConsumerWidget {
       final name = await _askUsername(context, s.source);
       if (name == null || name.isEmpty || !context.mounted) return;
       final notifier = ref.read(importProvider.notifier);
-      context.push('/import');
+      unawaited(context.push('/import'));
       await notifier.fromAccount(s.source, name);
       return;
     }
     final go = await _explainFile(context, s);
     if (go != true || !context.mounted) return;
-    final picked = await FilePicker.platform.pickFiles(type: FileType.any, withData: true);
+    final picked = await FilePicker.pickFiles(type: FileType.any, withData: true);
     final file = picked?.files.singleOrNull;
     final bytes = file?.bytes;
     if (file == null || bytes == null || !context.mounted) return;
     final notifier = ref.read(importProvider.notifier);
-    context.push('/import');
+    unawaited(context.push('/import'));
     await notifier.fromFile(s.source, file.name, bytes);
   }
 

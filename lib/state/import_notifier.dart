@@ -5,6 +5,7 @@ import '../data/importers/account_importers.dart';
 import '../data/importers/file_importers.dart';
 import '../data/importers/title_matcher.dart';
 import '../domain/import_entry.dart';
+import '../domain/user_settings.dart';
 import 'core_providers.dart';
 import 'library_notifier.dart';
 import 'settings_notifier.dart';
