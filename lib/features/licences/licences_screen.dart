@@ -52,6 +52,13 @@ class LicencesScreen extends StatelessWidget {
               ),
             ],
           ),
+          const ListTile(
+            leading: Icon(LucideIcons.star, size: 22),
+            title: Text('Review scores'),
+            subtitle: Text(
+              'Anime scores from MyAnimeList via Jikan · IMDb and Rotten Tomatoes scores via OMDb',
+            ),
+          ),
           const Divider(height: 24),
           ListTile(
             leading: const Icon(LucideIcons.package, size: 22),

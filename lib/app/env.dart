@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 abstract final class Env {
   static const tmdbReadToken = String.fromEnvironment('TMDB_READ_TOKEN');
+  static const omdbApiKey = String.fromEnvironment('OMDB_API_KEY');
   static const firebaseAndroidApiKey = String.fromEnvironment(
     'FIREBASE_ANDROID_API_KEY',
   );
@@ -32,6 +33,8 @@ abstract final class Env {
   static const appleSignIn = bool.fromEnvironment('APPLE_SIGN_IN');
 
   static bool get hasTmdb => tmdbReadToken.isNotEmpty;
+
+  static bool get hasOmdb => omdbApiKey.isNotEmpty;
 
   static String get firebaseApiKey =>
       defaultTargetPlatform == TargetPlatform.iOS

@@ -130,6 +130,7 @@ class CatalogRepository {
         backdropPath: fetched.backdropPath,
         score: fetched.score,
         votes: fetched.votes,
+        imdbId: fetched.imdbId ?? local.imdbId,
       );
     } on Exception {
       return local;

@@ -119,7 +119,7 @@ class TmdbCatalogSource implements CatalogSource {
     if (parsed == null) return null;
     final (kind, number) = parsed;
     final extras = kind == 'tv'
-        ? 'credits,recommendations,content_ratings'
+        ? 'credits,recommendations,content_ratings,external_ids'
         : 'credits,recommendations,release_dates';
     final json = await _get('/$kind/$number', {'append_to_response': extras});
     final title = kind == 'tv' ? _series(id, json) : _movie(id, json);
@@ -157,6 +157,7 @@ class TmdbCatalogSource implements CatalogSource {
       backdropPath: base.backdropPath,
       score: base.score,
       votes: base.votes,
+      imdbId: base.imdbId,
     );
     _details[id] = full;
     return full;
@@ -460,6 +461,7 @@ class TmdbCatalogSource implements CatalogSource {
       backdropPath: _image(m['backdrop_path'], 'w780'),
       score: (m['vote_average'] as num?)?.toDouble(),
       votes: (m['vote_count'] as num?)?.toInt() ?? 0,
+      imdbId: _imdbId((m['external_ids'] as Map<String, dynamic>?)?['imdb_id']),
     );
   }
 
@@ -488,11 +490,15 @@ class TmdbCatalogSource implements CatalogSource {
       backdropPath: _image(m['backdrop_path'], 'w780'),
       score: (m['vote_average'] as num?)?.toDouble(),
       votes: (m['vote_count'] as num?)?.toInt() ?? 0,
+      imdbId: _imdbId(m['imdb_id']),
     );
   }
 
   static String _year(String? date) =>
       date == null || date.length < 4 ? '' : date.substring(0, 4);
+
+  static String? _imdbId(Object? id) =>
+      id is String && id.startsWith('tt') ? id : null;
 
   static String? _image(Object? path, String size) =>
       path is String && path.isNotEmpty ? '$imageBase/$size$path' : null;
