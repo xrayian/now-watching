@@ -65,6 +65,19 @@ def item(kind, m):
     }
 
 
+def listed(entry):
+    entry["listed"] = True
+    return entry
+
+
+def keep(entry):
+    if not entry["date"] or entry["date"] > TODAY:
+        return False
+    if entry.get("listed") and (99 in entry["genres"] or entry["votes"] < 50):
+        return False
+    return True
+
+
 def from_collection(name, log):
     found = pick(get("/search/collection", query=name).get("results", []), name, "name")
     if not found:
@@ -72,7 +85,7 @@ def from_collection(name, log):
         return []
     data = get(f"/collection/{found['id']}")
     log.append(f"  collection {name} -> {data.get('name')} ({len(data.get('parts', []))} parts)")
-    return [item("movie", p) for p in data.get("parts", [])]
+    return [listed(item("movie", p)) for p in data.get("parts", [])]
 
 
 def from_keyword(name, log):
@@ -83,7 +96,7 @@ def from_keyword(name, log):
     out = []
     for page in range(1, 4):
         data = get("/discover/movie", with_keywords=found["id"], sort_by="primary_release_date.asc", page=page, include_adult="false")
-        out += [item("movie", m) for m in data.get("results", [])]
+        out += [listed(item("movie", m)) for m in data.get("results", [])]
         if page >= data.get("total_pages", 1):
             break
     log.append(f"  keyword {name} -> {found['name']} ({len(out)} films)")
@@ -119,7 +132,7 @@ def build_one(seed, genre_names, log):
     seen = set()
     items = []
     for p in parts:
-        if p["id"] in seen or not p["date"] or p["date"] > TODAY:
+        if p["id"] in seen or not keep(p):
             continue
         seen.add(p["id"])
         items.append(p)

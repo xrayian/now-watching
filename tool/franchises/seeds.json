@@ -21,7 +21,7 @@
   {"id": "pirates", "name": "Pirates of the Caribbean", "collection": ["Pirates of the Caribbean Collection"]},
   {"id": "transformers", "name": "Transformers", "collection": ["Transformers Collection"]},
   {"id": "hunger-games", "name": "The Hunger Games", "collection": ["The Hunger Games Collection"]},
-  {"id": "twilight", "name": "The Twilight Saga", "collection": ["The Twilight Collection"]},
+  {"id": "twilight", "name": "The Twilight Saga", "collection": ["The Twilight Saga Collection"]},
   {"id": "toy-story", "name": "Toy Story", "collection": ["Toy Story Collection"]},
   {"id": "shrek", "name": "Shrek", "collection": ["Shrek Collection", "Puss in Boots Collection"]},
   {"id": "despicable-me", "name": "Despicable Me", "collection": ["Despicable Me Collection", "Minions Collection"]},
@@ -118,5 +118,5 @@
   {"id": "csi", "name": "CSI", "tv": [["CSI: Crime Scene Investigation", 2000], ["CSI: Miami", 2002], ["CSI: NY", 2004]]},
   {"id": "greys-anatomy", "name": "Grey's Anatomy", "tv": [["Grey's Anatomy", 2005], ["Private Practice", 2007], ["Station 19", 2018]]},
   {"id": "simpsons", "name": "The Simpsons", "tv": [["The Simpsons", 1989]], "movie": [["The Simpsons Movie", 2007]]},
-  {"id": "spongebob", "name": "SpongeBob SquarePants", "collection": ["SpongeBob SquarePants Collection"], "tv": [["SpongeBob SquarePants", 1999]]}
+  {"id": "spongebob", "name": "SpongeBob SquarePants", "collection": ["The SpongeBob SquarePants Movie Collection"], "tv": [["SpongeBob SquarePants", 1999]]}
 ]
