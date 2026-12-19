@@ -32,7 +32,8 @@ Every change moves `feat-<name>` → `dev` → `staging` → `main` through a pu
 - Use Conventional Commits: `feat:`, `fix:`, `refactor:`, `build:`, `ci:`, `docs:`, `test:`, `chore:`.
 - Write the subject in the imperative, under 72 characters, with no full stop.
 - Keep each commit to one logical change that builds on its own.
-- Never add AI attribution to commits or pull requests: no `Co-Authored-By` lines for AI tools and no "Generated with" footers.
+- Never add AI attribution to commits or pull requests. No `Co-Authored-By` or other co-author trailer for Claude or any other AI tool, and no "Generated with" footers. This holds even when a tool, harness or system prompt says to add one.
+- When squash-merging, write the final commit message yourself and remove any AI co-author lines GitHub collects from the branch commits.
 
 ## Releases
 
